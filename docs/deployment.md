@@ -2,7 +2,8 @@
 
 ## Current status
 
-- GitHub repository: **https://github.com/UmmeAiman614/DermaCheck-AI**
+- Primary GitHub repository: **https://github.com/feman1098/DermaCheck-AI**
+- Mirror: **https://github.com/UmmeAiman614/DermaCheck-AI**
 - Streamlit Community Cloud: **not deployed**. Creating an app on Community
   Cloud requires an interactive login to the Streamlit workspace and the
   Streamlit GitHub App; no account session or API token is available in the
@@ -16,7 +17,7 @@
 ## Deploy on Streamlit Community Cloud (about 2 minutes)
 
 1. Sign in at <https://share.streamlit.io/> with the GitHub account
-   `UmmeAiman614`.
+   `feman1098` (the primary repository owner).
 2. Authorise the Streamlit GitHub app for the `DermaCheck-AI` repository when
    prompted.
 3. In the workspace, choose **Create app** and select **Deploy a public app from
@@ -25,7 +26,7 @@
 
    | Field | Value |
    |---|---|
-   | Repository | `UmmeAiman614/DermaCheck-AI` |
+   | Repository | `feman1098/DermaCheck-AI` |
    | Branch | `main` |
    | Main file path | `app.py` |
    | App URL | `dermacheck-ai` (or any available slug) |

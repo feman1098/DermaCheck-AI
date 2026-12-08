@@ -29,7 +29,7 @@ not done.
 | Automated tests | ✅ 91 passed, 1 skipped | `python3 -m pytest tests -q` |
 | Latency measurement | ⚠️ Partial | Upload validation + static fallback measured; CNN latency not measured (no model) |
 | User testing | ❌ Not conducted | Blank protocol/template at `evaluation/user_testing_template.md` |
-| Deployment | ⚠️ GitHub pushed; Streamlit app not created | Repo: github.com/UmmeAiman614/DermaCheck-AI. No live URL claimed; creation needs the owner's Streamlit login (`docs/deployment.md`) |
+| Deployment | ⚠️ GitHub pushed; Streamlit app not created | Primary repo: github.com/feman1098/DermaCheck-AI (mirror: github.com/UmmeAiman614/DermaCheck-AI). No live URL claimed; creation needs the owner's Streamlit login (`docs/deployment.md`) |
 | Documentation | ✅ Complete | README, architecture, methodology, testing, limitations, responsible AI, IEEE report |
 | Submission ZIP | ✅ Created | See `DEVELOPMENT_STATUS.md` note at bottom |
 

@@ -1,6 +1,6 @@
 # DermaCheck AI
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=UmmeAiman614/DermaCheck-AI&branch=main&mainModule=app.py)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=feman1098/DermaCheck-AI&branch=main&mainModule=app.py)
 
 **Educational dermatoscopic lesion classifier with uncertainty handling and
 validated language explanations.**
