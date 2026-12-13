@@ -9,8 +9,8 @@ CS-451 Artificial Intelligence — Final Semester Project (Track B), BS Software
 Engineering, 7th Semester, Fall 2026, International Islamic University
 Islamabad.
 
-**Team:** Eman Fatima (4660/BSSFE/F23-A), Team Lead; Aafia Malik
-(4669/BSSFE/F23-A). **Instructor:** Dr. Ahmad Mustafa.
+**Team:** Eman Fatima (4660-FOC/BSSE/F23-A), Team Lead; Aafia Malik
+(4669-FOC/BSSE/F23-A). **Instructor:** Dr. Ahmad Mustafa.
 
 > **Educational use only. Not a medical device. Only dermatoscopic skin lesion
 > images are supported.**
