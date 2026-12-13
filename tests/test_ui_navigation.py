@@ -74,6 +74,32 @@ def test_every_page_renders_without_banned_text(app: AppTest) -> None:
             assert banned.lower() not in text, (page, banned)
 
 
+@pytest.mark.parametrize(
+    "page, marker, expected_count",
+    [
+        ("Home", '<div class="dc-category">', 7),
+        ("How It Works", '<div class="dc-step">', 9),
+    ],
+)
+def test_html_card_lists_render_as_html(
+    page: str, marker: str, expected_count: int
+) -> None:
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    at.radio[0].set_value(page).run()
+    assert not at.exception
+
+    blocks = [element.value for element in at.markdown if marker in element.value]
+    assert blocks, f"{marker} block not found on {page}"
+    assert sum(block.count(marker) for block in blocks) == expected_count, page
+
+    markdown_it = pytest.importorskip("markdown_it")
+    renderer = markdown_it.MarkdownIt("commonmark", {"html": True})
+    for block in blocks:
+        rendered = renderer.render(block)
+        assert "<pre><code>" not in rendered, page
+        assert "&lt;div" not in rendered, page
+
+
 def test_mandatory_safety_statements_are_visible(app: AppTest) -> None:
     at = AppTest.from_file(str(APP), default_timeout=60).run()
     at.radio[0].set_value("Safety & Privacy").run()
@@ -120,6 +146,28 @@ def _sample_result():
         fact_sheet=get_fact_sheet("NV").to_public_dict(),
         timings={"inference_ms": 12.0, "explanation_ms": 1.0, "total_ms": 13.0},
     )
+
+
+def test_result_top3_html_renders_as_html() -> None:
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    at.session_state["last_analysis"] = _sample_result()
+    at.session_state["page"] = "Results"
+    at.run()
+    assert not at.exception
+
+    blocks = [
+        element.value
+        for element in at.markdown
+        if '<div class="dc-top3-row">' in element.value
+    ]
+    assert blocks
+
+    markdown_it = pytest.importorskip("markdown_it")
+    renderer = markdown_it.MarkdownIt("commonmark", {"html": True})
+    for block in blocks:
+        rendered = renderer.render(block)
+        assert "<pre><code>" not in rendered
+        assert "&lt;div" not in rendered
 
 
 def test_results_page_renders_and_buttons_work() -> None:

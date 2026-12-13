@@ -523,7 +523,7 @@ def home_page() -> None:
                 <div class="dc-category-desc">{html.escape(info['short'])}</div>
               </div>
             </div>
-            """
+            """.strip()
         )
     st.markdown(
         f"<div class='dc-category-grid'>{''.join(tiles)}</div>",
@@ -692,7 +692,7 @@ def _top3_html(top3: List[Dict[str, object]]) -> str:
               </div>
               <div class="dc-top3-value">{score * 100:.1f}%</div>
             </div>
-            """
+            """.strip()
         )
     return "".join(rows)
 
@@ -1030,21 +1030,20 @@ def how_it_works_page() -> None:
         ("Output validation", "Strict JSON schema, verbatim approved facts, numeric grounding, diagnosis/treatment checks, mandatory professional reminder."),
         ("Final educational result", "The validated explanation, limits and professional-assessment reminder are displayed with the mandatory disclaimer."),
     ]
+    steps_html = "".join(
+        f"""
+        <div class="dc-step">
+          <div class="dc-step-num">{index:02d}</div>
+          <div>
+            <div class="dc-step-title">{html.escape(title)}</div>
+            <div class="dc-step-desc">{html.escape(description)}</div>
+          </div>
+        </div>
+        """.strip()
+        for index, (title, description) in enumerate(steps, start=1)
+    )
     st.markdown(
-        "<div class='dc-card'><div class='dc-steps'>"
-        + "".join(
-            f"""
-            <div class="dc-step">
-              <div class="dc-step-num">{index:02d}</div>
-              <div>
-                <div class="dc-step-title">{html.escape(title)}</div>
-                <div class="dc-step-desc">{html.escape(description)}</div>
-              </div>
-            </div>
-            """
-            for index, (title, description) in enumerate(steps, start=1)
-        )
-        + "</div></div>",
+        f"<div class='dc-card'><div class='dc-steps'>{steps_html}</div></div>",
         unsafe_allow_html=True,
     )
 
