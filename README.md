@@ -1,6 +1,6 @@
 # DermaCheck AI
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=feman1098/DermaCheck-AI&branch=main&mainModule=app.py)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://dermacheck-ai-pbs3wiensa94hdndzywmpe.streamlit.app/)
 
 **Educational dermatoscopic lesion classifier with uncertainty handling and
 validated, fact-sheet-grounded explanations.**
@@ -8,6 +8,9 @@ validated, fact-sheet-grounded explanations.**
 CS-451 Artificial Intelligence — Final Semester Project (Track B), BS Software
 Engineering, 7th Semester, Fall 2026, International Islamic University
 Islamabad.
+
+**Team:** Eman Fatima (4660/BSSFE/F23-A), Team Lead; Aafia Malik
+(4669/BSSFE/F23-A). **Instructor:** Dr. Ahmad Mustafa.
 
 > **Educational use only. Not a medical device. Only dermatoscopic skin lesion
 > images are supported.**
@@ -29,8 +32,8 @@ Islamabad.
 | Streamlit application | **Implemented and runnable with the real model**; missing-model state still handled |
 | LLM integration + strict validation + static fallback | **Implemented; static fallback verified for all 7 categories** |
 | Live LLM evaluation | **Pending** — no API credentials were available |
-| Automated tests | **103 passed, 0 skipped** in the final environment |
-| Deployment | **Ready for Streamlit Community Cloud** — see [`docs/deployment.md`](docs/deployment.md) |
+| Automated tests | **106 passed, 0 skipped** in the final environment |
+| Deployment | **Deployed** at [`dermacheck-ai-pbs3wiensa94hdndzywmpe.streamlit.app`](https://dermacheck-ai-pbs3wiensa94hdndzywmpe.streamlit.app/); public/instructor access verification is pending |
 
 > **Model quality caveat:** the model beats the majority-class baseline by a
 > wide margin, but it does **not** meet the original exploratory targets
@@ -107,7 +110,7 @@ python scripts/train_model.py
 ```
 
 The final model is written to
-`models/final/dermacheck_mobilenetv2.keras` (9.3 MB). The trained artifact,
+`models/final/dermacheck_mobilenetv2.keras` (9.65 MB). The trained artifact,
 metadata and checksum are included in this repository. If the file is absent the
 app refuses to produce predictions. Optional deeper fine-tuning from a saved
 checkpoint is available through
@@ -144,7 +147,7 @@ python scripts/run_tests.py
 
 ## Providing the trained model
 
-The final 9.3 MB model is included at
+The final 9.65 MB model is included at
 `models/final/dermacheck_mobilenetv2.keras`, with metadata and class names in the
 same directory. There are three supported ways to make it available:
 
@@ -240,7 +243,7 @@ Details: [`docs/responsible_ai.md`](docs/responsible_ai.md) and
 | EDA statistics | `evaluation/results/eda_summary.json` | computed from real metadata |
 | EDA figures | `evaluation/plots/` | real metadata |
 | Split statistics | `data/splits/split_statistics.json` | zero lesion overlap |
-| Final model | `models/final/dermacheck_mobilenetv2.keras` | 9.3 MB; SHA-256 in `model_metadata.json` |
+| Final model | `models/final/dermacheck_mobilenetv2.keras` | 9,651,356 bytes; SHA-256 in `model_metadata.json` |
 | Model metrics | `evaluation/results/evaluation.json` | validation + one recorded test evaluation |
 | Per-class reports | `evaluation/results/classification_report_{val,test}.txt` | accuracy, macro-F1, per-class recall |
 | Test marker | `evaluation/results/test_evaluation_record.json` | blocks accidental test re-runs |
@@ -262,6 +265,17 @@ Details: [`docs/responsible_ai.md`](docs/responsible_ai.md) and
 - [`docs/deployment.md`](docs/deployment.md) — deployment instructions
 - [`docs/eda_findings.md`](docs/eda_findings.md) — generated from real metadata
 - [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) — honest completion record
+
+---
+
+## AI-use statement
+
+AI tools were used for code assistance, debugging suggestions, test ideas, and
+document formatting/wording. All numerical results, figures and evaluation
+records come from the team's executed code and saved artefacts; no AI tool
+produced experimental results. The team reviewed and verified every claim. This
+disclosure is provided for transparency and must be checked against the course
+SOP before final submission.
 
 ---
 
