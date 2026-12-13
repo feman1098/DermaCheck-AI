@@ -23,48 +23,54 @@ the end.
 
 ## Model
 
-6. **No final trained model in this build.** The image download did not finish
-   in the build environment, so no training/evaluation was run. The app shows
-   "model unavailable" rather than simulating output. Any future metrics must
-   come from `scripts/evaluate_model.py`, not from this document.
-7. **Softmax scores are not calibrated probabilities.** They are labelled
+6. **Modest model performance.** The final model reached validation accuracy
+   0.753, macro-F1 0.496 and MEL recall 0.145; the single held-out test
+   evaluation reached accuracy 0.727, macro-F1 0.426 and MEL recall 0.094. The
+   model beats the majority-class baseline (macro-F1 0.115) but does **not**
+   meet the exploratory targets (macro-F1 ≥ 0.60, MEL recall ≥ 0.60). MEL recall
+   is especially low, so the model must not be interpreted as a melanoma
+   detector.
+7. **Overfitting.** The final training epoch reached train macro-F1 0.874 while
+   validation macro-F1 was 0.495. The model has limited capacity to generalise
+   across lesions and classes on this CPU-constrained recipe.
+8. **Softmax scores are not calibrated probabilities.** They are labelled
    "model score". A high score is not a probability of cancer and does not
    establish malignancy.
-8. **Uncertainty is not OOD detection.** A top-score threshold can flag
+9. **Uncertainty is not OOD detection.** A top-score threshold can flag
    low-confidence in-distribution images, but it cannot reliably reject
    non-lesion or non-dermatoscopic images. The plausibility heuristic is a
    coarse screen only.
-9. **Image-only input.** Age, sex, location and clinical history are not used,
+10. **Image-only input.** Age, sex, location and clinical history are not used,
    although clinicians use them.
-10. **CPU-constrained training.** The intended environment has ~3 GB RAM and no
+11. **CPU-constrained training.** The intended environment has ~3 GB RAM and no
     GPU, which limits batch size, epochs and hyper-parameter search.
 
 ## LLM explanations
 
-11. **Rule-based validation is not proof of truth.** It enforces schema, fact
+12. **Rule-based validation is not proof of truth.** It enforces schema, fact
     quotation, numeric grounding and banned categories, but free-text phrasing
     can still be misleading in ways the rules miss.
-12. **English only.** The fact sheets and prompts are English.
-13. **Fact-sheet scope.** Explanations cannot exceed the seven approved fact
+13. **English only.** The fact sheets and prompts are English.
+14. **Fact-sheet scope.** Explanations cannot exceed the seven approved fact
     sheets; they omit much clinically relevant nuance by design.
-14. **Live LLM behaviour is unevaluated.** No API credentials were available, so
+15. **Live LLM behaviour is unevaluated.** No API credentials were available, so
     the recorded LLM benchmark uses synthetic validator vectors, not live
     generations. Live latency, cost and refusal behaviour remain unknown.
-15. **Provider variability.** Different OpenAI-compatible providers may ignore
+16. **Provider variability.** Different OpenAI-compatible providers may ignore
     JSON mode, truncate output or behave differently under rate limits. The
     fallback covers failures but not content differences.
 
 ## Application and evaluation
 
-16. **No deployment.** No public URL is claimed; only local execution is
+17. **No deployment.** No public URL is claimed; only local execution is
     verified.
-17. **No user testing.** The protocol and blank template exist, but no
+18. **No user testing.** The protocol and blank template exist, but no
     participants were recruited and no feedback is reported.
-18. **No clinical evaluation.** No dermatologist reviewed the outputs, and no
+19. **No clinical evaluation.** No dermatologist reviewed the outputs, and no
     diagnostic accuracy claim is made.
-19. **Hosting/privacy dependency.** The app does not persist images, but a
+20. **Hosting/privacy dependency.** The app does not persist images, but a
     hosting platform or LLM provider may log requests under its own policy.
-20. **Browser upload caveat.** Validation checks file content, but the browser
+21. **Browser upload caveat.** Validation checks file content, but the browser
     and operating system may cache the selected file outside the app's control.
 
 ## What would be needed before any real-world use

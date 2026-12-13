@@ -1,48 +1,67 @@
 {
-  "model_name": "dermacheck_mobilenetv2",
-  "framework": "TensorFlow/Keras",
-  "architecture": "MobileNetV2 (ImageNet weights) + GlobalAveragePooling2D + Dropout + Dense(softmax)",
-  "input_shape": [224, 224, 3],
-  "preprocessing": "keras.applications.mobilenet_v2.preprocess_input (scales to [-1, 1])",
-  "num_classes": 7,
-  "label_order": ["AKIEC", "BCC", "BKL", "DF", "MEL", "NV", "VASC"],
-  "training": {
-    "stage1": {
-      "base_trainable": false,
-      "learning_rate": 0.001,
-      "epochs": 8,
-      "loss": "categorical_crossentropy with class weights"
-    },
-    "stage2": {
-      "base_trainable": "top 30 layers",
-      "batch_norm_trainable": false,
-      "learning_rate": 0.0001,
-      "epochs": 6
-    },
-    "batch_size": 16,
-    "dropout": 0.3,
-    "early_stopping_monitor": "val_macro_f1",
-    "early_stopping_patience": 3,
-    "random_seed": 42
+  "status": "completed_early_stopped",
+  "selected": true,
+  "warm_start_from": "models/checkpoints/run2_final.keras",
+  "model_path": "models/final/dermacheck_mobilenetv2.keras",
+  "best_checkpoint": "models/checkpoints/warmstart_20261213-024521.keras",
+  "trained_at_utc": "2026-12-13T03:20:01+00:00",
+  "duration_seconds": 1855.2,
+  "stop_reason": "Stopped after epoch 8 because the best validation macro-F1 remained at epoch 5.",
+  "split_manifest": "data/splits/split_manifest.csv",
+  "train_images": 7153,
+  "val_images": 1431,
+  "test_images_not_used": 1431,
+  "batch_size": 8,
+  "epochs_requested": 10,
+  "epochs_ran": 8,
+  "best_epoch": 5,
+  "learning_rate": 1e-05,
+  "unfreeze_last_n_layers": 20,
+  "trainable_base_layers": 13,
+  "class_weight_power": 0.5,
+  "label_smoothing": 0.05,
+  "augmentation_strength": "standard",
+  "class_weights": {
+    "0": 1.1088132785697211,
+    "1": 0.8865960747230066,
+    "2": 0.6053848083956145,
+    "3": 1.8730933443833837,
+    "4": 0.6015653077522719,
+    "5": 0.24510034827740954,
+    "6": 1.6794468378985916
   },
-  "uncertainty": {
-    "selection_partition": "validation only",
-    "min_coverage": 0.85,
-    "max_error": 0.25,
-    "default_tau_when_unselected": 0.5,
-    "default_tau_status": "untuned default - not derived from data"
+  "baseline_val_macro_f1": 0.42412848452671054,
+  "best_val_macro_f1": 0.496099442243576,
+  "final_epoch_metrics": {
+    "accuracy": 0.9219907522201538,
+    "loss": 0.2285140305757522,
+    "macro_f1": 0.8743959665298462,
+    "val_accuracy": 0.7519217133522034,
+    "val_loss": 0.9512726068496704,
+    "val_macro_f1": 0.4952252209186554,
+    "learning_rate": 4.999999873689376e-06
   },
-  "dataset": {
-    "name": "HAM10000",
-    "doi": "10.7910/DVN/DBW86T",
-    "version": "4.0",
-    "licence": "CC BY-NC 4.0",
-    "split": "lesion-grouped two-stage StratifiedGroupKFold (7 then 6 folds)"
-  },
-  "artefacts": {
-    "final_model": "models/final/dermacheck_mobilenetv2.keras",
-    "threshold": "evaluation/results/uncertainty_config.json",
-    "metrics": "evaluation/results/test_metrics.json",
-    "confusion_matrix": "evaluation/results/confusion_matrix_test.png"
+  "history_files": [
+    "evaluation/results/history_warmstart_20261213-024521.csv"
+  ],
+  "plots": [
+    "evaluation/plots/accuracy_curve.png",
+    "evaluation/plots/loss_curve.png",
+    "evaluation/plots/macro_f1_curve.png"
+  ],
+  "random_seed": 42,
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "environment": {
+    "python": "3.13.15",
+    "tensorflow": "2.22.0",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
   }
 }

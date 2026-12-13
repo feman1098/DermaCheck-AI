@@ -15,7 +15,7 @@ licence.
 | Licence | **CC BY-NC 4.0** — Creative Commons Attribution-NonCommercial 4.0 International Public License |
 | Metadata downloaded | 2026-12-08 |
 | Image archives | ~2.7 GB total; download started 2026-12-08 (not bundled) |
-| Intended use | Non-commercial university coursework with attribution |
+| Intended use | Non-commercial educational use with attribution |
 
 Licence verification note: the Dataverse record's terms were read directly from
 the dataset page/API on 2026-12-08. The *article* linked from the record is
@@ -91,3 +91,10 @@ are missing.
 HAM10000 is a public research dataset; no participant-uploaded images are
 written to this directory by the app. The Streamlit application keeps uploads
 in memory only.
+
+### Automatic download record
+
+- Downloaded at (UTC): 2026-12-12T18:37:51+00:00
+- Licence: CC BY-NC 4.0 (Creative Commons Attribution-NonCommercial 4.0 International)
+- DOI: doi:10.7910/DVN/DBW86T
+- SHA-256: `{"HAM10000_images_part_1.zip": "6202a599129c2efe81c25aea8586d422eeda8a4fae5df49dd7b7bbf956d419db", "HAM10000_images_part_2.zip": "9677f30118c21ecc667a147de369d89acb25efab046fd32f6b13ad677ce2d6d0", "HAM10000_metadata.tab": "a430c61b1f42eb6b080ded6f7a9dbd2dd707cfe64db318e1ea62d43ab97a6505"}`

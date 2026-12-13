@@ -23,8 +23,8 @@ PAGES = (
     "Home",
     "Analyse Image",
     "Results",
-    "About the Project",
     "How It Works",
+    "About",
     "Safety & Privacy",
 )
 
@@ -300,7 +300,6 @@ def inject_css() -> None:
             margin-top: 2.4rem; padding-top: 1.1rem; border-top: 1px solid var(--dc-border);
             color: var(--dc-muted); font-size: 0.76rem; line-height: 1.6;
         }}
-        .dc-team {{ font-size: 0.85rem; }}
 
         @media (max-width: 640px) {{
             .dc-hero {{ padding: 2rem 1.35rem; border-radius: 16px; }}
@@ -315,6 +314,12 @@ def inject_css() -> None:
 
 
 def render_sidebar(has_result: bool) -> str:
+    # ``page`` is the single source of truth and the radio widget key. Normalise
+    # any stale value (for example from an older version of the app) before the
+    # widget is created so the radio never receives an invalid option.
+    if st.session_state.get("page") not in PAGES:
+        st.session_state["page"] = PAGES[0]
+
     with st.sidebar:
         st.markdown(
             """
@@ -328,33 +333,24 @@ def render_sidebar(has_result: bool) -> str:
             """,
             unsafe_allow_html=True,
         )
-        if "page" not in st.session_state:
-            st.session_state["page"] = PAGES[0]
-        options = list(PAGES)
         page = st.radio(
             "Navigation",
-            options,
-            index=options.index(st.session_state.get("page", PAGES[0])),
-            key="nav_radio",
+            list(PAGES),
+            key="page",
             label_visibility="collapsed",
         )
-        st.session_state["page"] = page
         st.markdown("---")
         st.markdown(
-            "<div style='font-size:0.75rem;color:#94A3B8;line-height:1.55'>"
-            "Educational use only.<br>Not a medical device.<br>"
-            "Dermatoscopic images only.</div>",
+            "<div style='font-size:0.75rem;color:#94A3B8;line-height:1.6'>"
+            "<strong style='color:#E2E8F0'>Educational use only.</strong><br>"
+            "Not a medical device.<br>"
+            "Only dermatoscopic skin lesion images are supported.</div>",
             unsafe_allow_html=True,
         )
         if has_result:
             if st.button("View last result", use_container_width=True):
                 st.session_state["pending_page"] = "Results"
                 st.rerun()
-        st.markdown(
-            "<div style='margin-top:1.2rem;font-size:0.7rem;color:#64748B'>"
-            "CS-451 Artificial Intelligence<br>IIUI · Fall 2026</div>",
-            unsafe_allow_html=True,
-        )
     return page
 
 
@@ -387,13 +383,12 @@ def render_footer() -> None:
     st.markdown(
         """
         <div class="dc-footer">
-          <strong>DermaCheck AI</strong> — CS-451 Artificial Intelligence, Final
-          Semester Project (Track B), BS Software Engineering, 7th Semester,
-          Fall 2026, International Islamic University Islamabad.<br>
-          Team: Eman Fatima (4660-FOC/BSSE/F23-A) and Aafia Malik
-          (4669-FOC/BSSE/F23-A). Instructor: Dr. Ahmad Mustafa.<br>
-          This application is an educational student project and is not a
-          medical device.
+          <strong>DermaCheck AI</strong> — an educational dermatoscopic lesion
+          assistant.<br>
+          Educational use only. Not a medical device. Only dermatoscopic skin
+          lesion images are supported.<br>
+          This application does not provide a diagnosis and does not replace
+          professional medical assessment.
         </div>
         """,
         unsafe_allow_html=True,
@@ -416,13 +411,14 @@ def home_page() -> None:
     st.markdown(
         """
         <div class="dc-hero">
-          <div class="dc-eyebrow">CS-451 Artificial Intelligence · Track B</div>
+          <div class="dc-eyebrow">Educational dermatoscopic lesion assistant</div>
           <h1>Understand a dermatoscopic lesion category,<br>without mistaking AI for a diagnosis.</h1>
           <p>
             DermaCheck AI classifies a dermatoscopic skin lesion image into one of
-            seven HAM10000 categories using a trained MobileNetV2 network, then
-            explains the predicted category with validated, fact-sheet-grounded
-            language. It is an educational tool, not a medical diagnostic system.
+            seven HAM10000 categories using a MobileNetV2 transfer-learning
+            classifier, then explains the predicted category with validated,
+            fact-sheet-grounded language. It is an educational tool, not a medical
+            diagnostic system.
           </p>
           <div class="dc-hero-pills">
             <span class="dc-pill">7 lesion categories</span>
@@ -448,20 +444,34 @@ def home_page() -> None:
             go_to("Safety & Privacy")
 
     if not _model_available():
-        st.markdown(
-            """
-            <div class="dc-warning">
-              <strong>Model file not found in this environment.</strong>
-              The interface, validation, uncertainty logic and explanation
-              pipeline are implemented, but real predictions require the trained
-              model. Train it with <code>python scripts/train_model.py</code> or
-              place the released model at
-              <code>models/final/dermacheck_mobilenetv2.keras</code>. No random or
-              simulated predictions are shown.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        if config.MODEL_URL:
+            st.markdown(
+                """
+                <div class="dc-notice">
+                  <strong>The trained model will be downloaded on first use.</strong>
+                  A model URL is configured for this deployment. Opening the
+                  Analyse page downloads it once; this can take a moment on the
+                  first run.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                """
+                <div class="dc-warning">
+                  <strong>The trained model is not available in this deployment.</strong>
+                  The interface, upload validation, uncertainty logic and explanation
+                  pipeline are fully functional, but real predictions require the
+                  trained model file. Add it at
+                  <code>models/final/dermacheck_mobilenetv2.keras</code>, commit it with
+                  Git LFS, or set <code>DERMACHECK_MODEL_URL</code> in the deployment
+                  secrets so it is downloaded at startup. No random or simulated
+                  predictions are ever shown.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.markdown("### What it does")
     columns = st.columns(3)
@@ -565,16 +575,22 @@ def analyse_page(service: Optional[InferenceService], service_error: Optional[st
         st.markdown(
             f"""
             <div class="dc-danger">
-              <strong>The trained model is not available.</strong><br>
+              <strong>The trained model is not available in this deployment.</strong><br>
               {html.escape(service_error or 'Unknown model loading error.')}
               <br><br>
-              Train the model with <code>python scripts/train_model.py</code>, or
-              download the released model as described in README.md. The app will
-              not produce placeholder predictions.
+              Upload validation and the interface still work, but a real
+              prediction requires the trained model file. Add it at
+              <code>models/final/dermacheck_mobilenetv2.keras</code>, commit it
+              with Git LFS, or set <code>DERMACHECK_MODEL_URL</code> in the
+              deployment secrets. The application never produces placeholder or
+              random predictions.
             </div>
             """,
             unsafe_allow_html=True,
         )
+        if st.button("Retry loading the model"):
+            st.cache_resource.clear()
+            st.rerun()
         render_disclaimer()
         return
 
@@ -741,7 +757,7 @@ def _render_explanation(result: AnalysisResult) -> None:
 
 
 def _render_technical_details(result: AnalysisResult) -> None:
-    with st.expander("Technical details (for the course evaluation)"):
+    with st.expander("Technical details"):
         st.write(
             {
                 "category": result.category,
@@ -894,11 +910,11 @@ def results_page() -> None:
 # ---------------------------------------------------------------------------
 def about_page() -> None:
     page_header(
-        "About the project",
+        "About",
         "About DermaCheck AI",
-        "A university final-semester project that combines transfer learning, "
-        "uncertainty handling and constrained language generation in a safety-first "
-        "educational application.",
+        "An educational dermatoscopic lesion assistant that combines transfer "
+        "learning, uncertainty handling and constrained language generation in a "
+        "safety-first design.",
     )
     st.markdown(
         """
@@ -916,20 +932,16 @@ images only, not ordinary phone photographs.
 """
     )
 
-    st.markdown("### Team")
+    st.markdown("### Intended use")
     st.markdown(
         """
-| Member | Registration number | Role |
-|---|---|---|
-| Eman Fatima | 4660-FOC/BSSE/F23-A | Team lead · Data and modelling: dataset inspection, EDA, grouped splitting, baseline, MobileNetV2 training/tuning, evaluation, error analysis |
-| Aafia Malik | 4669-FOC/BSSE/F23-A | Application and evaluation: Streamlit app, UI/UX, LLM integration and validation, uncertainty integration, user testing, LLM and response-time evaluation |
+- **Educational use only.**
+- **Not a medical device.**
+- **Only dermatoscopic skin lesion images are supported.**
+
+DermaCheck AI must never be presented or used as a diagnostic tool, and it does
+not replace professional medical assessment.
 """
-    )
-    st.caption(
-        "Course: CS-451 Artificial Intelligence · Department of Software "
-        "Engineering · International Islamic University Islamabad · BSSE 7th "
-        "Semester · Fall 2026 · Instructor: Dr. Ahmad Mustafa · Track B (Product "
-        "Development)."
     )
 
     st.markdown("### Technology")
@@ -952,7 +964,7 @@ images only, not ordinary phone photographs.
         f"""
 HAM10000 ("Human Against Machine with 10000 training images"), from Harvard
 Dataverse (DOI: 10.7910/DVN/DBW86T), version 4.0. The record's terms are
-**CC BY-NC 4.0**; the project uses the data for non-commercial coursework only,
+**CC BY-NC 4.0**; the project uses the data for non-commercial purposes only,
 with attribution. The paper describing the dataset is T. Schopf et al.,
 "Human-computer collaboration for skin cancer recognition," *Nature Medicine*,
 2020 (dataset descriptor: P. Tschandl et al., *Scientific Data*, 2018).

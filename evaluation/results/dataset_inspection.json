@@ -1,0 +1,170 @@
+{
+  "generated_at_utc": "2026-12-12T18:41:06+00:00",
+  "dataset": "HAM10000",
+  "source": "Harvard Dataverse, doi:10.7910/DVN/DBW86T",
+  "licence": "CC BY-NC 4.0",
+  "raw_metadata_rows": 10015,
+  "cleaned_rows": 10015,
+  "usable_images": 10015,
+  "excluded_images": 0,
+  "missing_files": 0,
+  "unreadable_files": 0,
+  "unique_lesions": 7470,
+  "num_classes": 7,
+  "class_distribution": [
+    {
+      "label": "AKIEC",
+      "images": 327,
+      "lesions": 228,
+      "percentage": 3.27,
+      "name": "Actinic Keratoses and Intraepithelial Carcinoma"
+    },
+    {
+      "label": "BCC",
+      "images": 514,
+      "lesions": 327,
+      "percentage": 5.13,
+      "name": "Basal Cell Carcinoma"
+    },
+    {
+      "label": "BKL",
+      "images": 1099,
+      "lesions": 727,
+      "percentage": 10.97,
+      "name": "Benign Keratosis-like Lesions"
+    },
+    {
+      "label": "DF",
+      "images": 115,
+      "lesions": 73,
+      "percentage": 1.15,
+      "name": "Dermatofibroma"
+    },
+    {
+      "label": "MEL",
+      "images": 1113,
+      "lesions": 614,
+      "percentage": 11.11,
+      "name": "Melanoma"
+    },
+    {
+      "label": "NV",
+      "images": 6705,
+      "lesions": 5403,
+      "percentage": 66.95,
+      "name": "Melanocytic Nevi"
+    },
+    {
+      "label": "VASC",
+      "images": 142,
+      "lesions": 98,
+      "percentage": 1.42,
+      "name": "Vascular Lesions"
+    }
+  ],
+  "class_imbalance": {
+    "largest": 6705,
+    "smallest": 115,
+    "largest_to_smallest_ratio": 58.3,
+    "majority_class": "NV",
+    "majority_percentage": 66.95
+  },
+  "dimensions": [
+    {
+      "width": 600,
+      "height": 450,
+      "count": 10015
+    }
+  ],
+  "formats": {
+    "JPEG": 10015
+  },
+  "modes": {
+    "RGB": 10015
+  },
+  "images_per_lesion": {
+    "mean": 1.341,
+    "max": 6,
+    "lesions_with_multiple_images": 1956
+  },
+  "duplicate_image_ids_removed": 0,
+  "unknown_diagnosis_removed": 0,
+  "missing_lesion_ids_reassigned": 0,
+  "exact_duplicate_groups": 2,
+  "exact_duplicate_extra_files": 2,
+  "cross_split_duplicate_groups": 0,
+  "cross_split_duplicate_examples": [],
+  "split_verification": {
+    "lesion_overlap": 0,
+    "images_assigned_once": true,
+    "total_images": 10015,
+    "total_lesions": 7470,
+    "per_split": {
+      "train": {
+        "images": 7153,
+        "lesions": 5336
+      },
+      "val": {
+        "images": 1431,
+        "lesions": 1067
+      },
+      "test": {
+        "images": 1431,
+        "lesions": 1067
+      }
+    },
+    "per_class_per_split": {
+      "AKIEC": {
+        "train": 234,
+        "val": 47,
+        "test": 46
+      },
+      "BCC": {
+        "train": 366,
+        "val": 74,
+        "test": 74
+      },
+      "BKL": {
+        "train": 785,
+        "val": 157,
+        "test": 157
+      },
+      "DF": {
+        "train": 82,
+        "val": 16,
+        "test": 17
+      },
+      "MEL": {
+        "train": 795,
+        "val": 159,
+        "test": 159
+      },
+      "NV": {
+        "train": 4789,
+        "val": 958,
+        "test": 958
+      },
+      "VASC": {
+        "train": 102,
+        "val": 20,
+        "test": 20
+      }
+    },
+    "duplicates_excluded_from_manifest": 0
+  },
+  "cleaning_actions": [
+    "Dropped duplicate image_id rows in the metadata.",
+    "Dropped rows whose diagnosis code is outside the seven classes.",
+    "Assigned a unique lesion group to rows with a missing lesion_id.",
+    "Excluded missing or unreadable image files from the training manifest.",
+    "Excluded extra copies of exact duplicate files that spanned splits.",
+    "Kept every original image file unchanged on disk.",
+    "Converted images to RGB and resized to 224x224 at load time.",
+    "Applied MobileNetV2 [-1, 1] scaling in the data pipeline.",
+    "Applied augmentation only to the training partition.",
+    "Did not relabel images: reliable image-level label verification requires expert review.",
+    "Did not generate synthetic images."
+  ],
+  "validated_manifest": "data/splits/split_manifest_validated.csv",
+  "original_manifest": "data/splits/split_manifest.csv"
+}

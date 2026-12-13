@@ -1,6 +1,6 @@
 # Development status
 
-**Last updated:** 2026-12-08 (UTC)
+**Last updated:** 2026-12-13 (UTC)
 **Authoritative for what is done, what is not, and why.**
 
 This file exists so that no reader has to guess whether a number or URL in the
@@ -14,50 +14,87 @@ not done.
 | Area | Status | Evidence |
 |---|---|---|
 | Repository structure and configuration | ✅ Complete | `config/config.py`, `requirements.txt`, `.env.example`, `.gitignore` |
-| Dataset download and licence record | ⚠️ Partial | Metadata downloaded and cleaned (10,015 rows). Image archives ~19% downloaded when the build window ended; download is resumable |
+| Dataset download and licence record | ✅ Complete | HAM10000 images and metadata downloaded from Harvard Dataverse; 10,015 images verified |
 | Metadata cleaning | ✅ Complete | 10,015 rows retained, 0 unknown labels, 7,470 lesions |
 | Lesion-grouped split | ✅ Complete and verified | 7,153 / 1,431 / 1,431 images; `lesion_overlap: 0` |
 | EDA | ✅ Complete on real metadata | `evaluation/results/eda_summary.json`, `evaluation/plots/*.png`, `docs/eda_findings.md` |
-| MobileNetV2 architecture/training code | ✅ Complete | `src/model/architecture.py`, `src/model/train.py` |
-| Real model training | ❌ Not run | Image corpus incomplete; no final model exists |
-| Model evaluation / metrics | ❌ Not run | Requires trained model; no metrics are reported anywhere |
-| Uncertainty implementation | ✅ Complete | `src/model/uncertainty.py`, tests |
-| Streamlit application | ✅ Complete (real predictions require model) | `app.py`, `src/app/*`; model-unavailable state verified |
+| MobileNetV2 architecture/training code | ✅ Complete | `src/model/architecture.py`, `src/model/train.py`, `scripts/finetune_from_checkpoint.py` |
+| Real model training | ✅ Complete | Warm-start final model at `models/final/dermacheck_mobilenetv2.keras` |
+| Model evaluation / metrics | ✅ Complete | Validation and one recorded test evaluation in `evaluation/results/evaluation.json` |
+| Uncertainty implementation | ✅ Complete | τ = 0.6167 selected on validation; coverage 0.8505, selective error 0.1824 |
+| Streamlit application | ✅ Complete with real model | `app.py`, `src/app/*`; real inference verified; missing-model state still handled |
 | LLM provider, prompts, validator, fallback | ✅ Complete | `src/llm/*`; fallback validates for all 7 categories |
 | Offline LLM guard benchmark | ✅ Complete | 21/21 decisions correct; 14/14 expected error codes |
 | Live LLM evaluation | ❌ Not run | No API credentials available |
-| Automated tests | ✅ 91 passed, 1 skipped | `python3 -m pytest tests -q` |
-| Latency measurement | ⚠️ Partial | Upload validation + static fallback measured; CNN latency not measured (no model) |
+| Automated tests | ✅ Passing | `103 passed, 0 skipped` in the final environment |
+| Latency measurement | ✅ Complete for upload, fallback and CNN inference | `evaluation/performance_results/latency_report.json` |
 | User testing | ❌ Not conducted | Blank protocol/template at `evaluation/user_testing_template.md` |
-| Deployment | ⚠️ GitHub pushed; Streamlit app not created | Primary repo: github.com/feman1098/DermaCheck-AI (mirror: github.com/UmmeAiman614/DermaCheck-AI). No live URL claimed; creation needs the owner's Streamlit login (`docs/deployment.md`) |
-| Documentation | ✅ Complete | README, architecture, methodology, testing, limitations, responsible AI, IEEE report |
-| Submission ZIP | ✅ Created | See `DEVELOPMENT_STATUS.md` note at bottom |
+| Deployment | ⚠️ GitHub repo exists; Streamlit app not created | Primary: github.com/feman1098/DermaCheck-AI (mirror: github.com/UmmeAiman614/DermaCheck-AI). No live URL claimed; see `docs/deployment.md` |
+| Documentation | ✅ Complete and updated with real results | README, architecture, methodology, testing, limitations, responsible AI, report |
 
 ---
 
-## 2. What was actually executed
+## 2. Final model and results
 
-### 2.1 Environment
+The final model is a MobileNetV2 transfer-learning classifier trained on the
+lesion-grouped HAM10000 split. The best result came from warm-start fine-tuning
+of the run-2 model (13 trainable base layers, standard augmentation, learning
+rate 1e-5, best epoch 5 of 8 completed epochs).
 
-- Python 3.13.12, pip-installed TensorFlow 2.22.0 (CPU), Streamlit 1.68.0,
-  scikit-learn 1.9.1, NumPy 2.5.5, Pandas 3.1.2, Pillow 13.0.0.
-- 8 CPU cores, ~3.7 GB RAM, no GPU. Installation log retained during the build;
-  not part of the repository.
+| Metric | Validation | Held-out test |
+|---|---:|---:|
+| Accuracy | 0.7533 | 0.7275 |
+| Macro-F1 | 0.4961 | 0.4261 |
+| Weighted-F1 | 0.6971 | 0.6584 |
+| Top-3 accuracy | 0.9427 | 0.9378 |
+| MEL recall | 0.1447 | 0.0943 |
+| Majority-class baseline macro-F1 | 0.1146 | 0.1146 |
 
-### 2.2 Dataset
+Per-class test recall: AKIEC 0.174, BCC 0.311, BKL 0.166, DF 0.294, MEL 0.094,
+NV 0.991, VASC 0.750. The model is therefore useful as an educational
+demonstrator, but it is **not** a reliable melanoma detector and does **not**
+meet the original exploratory targets (macro-F1 ≥ 0.60, MEL recall ≥ 0.60).
 
-- Licence verified from the Harvard Dataverse record: **CC BY-NC 4.0**,
-  version 4.0 RELEASED, DOI `10.7910/DVN/DBW86T`.
+The single protected test evaluation is recorded in
+`evaluation/results/test_evaluation_record.json`. No further test tuning is
+permitted. Validation was used for checkpoint and threshold selection; the test
+partition was not used during training or tuning.
+
+### Training progression
+
+| Run | Configuration | Best validation macro-F1 |
+|---|---|---:|
+| Run 1 | Two-stage, balanced class weights | 0.3563 |
+| Run 2 | Two-stage, class-weight power 0.5, label smoothing 0.05 | 0.4241 |
+| Final | Warm-start from run 2, 13 trainable base layers, LR 1e-5 | **0.4961** |
+
+Run 1 collapsed rare predictions onto AKIEC (MEL recall 0.0). Run 2 improved
+calibration and MEL recall. Warm-start fine-tuning produced the most balanced
+per-class behaviour and the best validation/test macro-F1. Training remains
+CPU-bound and overfits: the final epoch had train macro-F1 0.874 vs validation
+macro-F1 0.495.
+
+### Artifact integrity
+
+- Model: `models/final/dermacheck_mobilenetv2.keras`
+- Size: 9,651,356 bytes (9.3 MB)
+- SHA-256: `ea0c46ecc80b7447c7dcbc2910a5759c655a0519a6fc34906a96096de711f852`
+- Metadata: `models/final/model_metadata.json`
+- Class names/order: `models/final/class_names.json`
+
+---
+
+## 3. Dataset and split
+
+- Licence verified: Harvard Dataverse, DOI `10.7910/DVN/DBW86T`, **CC BY-NC 4.0**.
 - `HAM10000_metadata.tab` downloaded (10,015 rows + header).
-- Image archives (`HAM10000_images_part_1.zip`,
-  `HAM10000_images_part_2.zip`) were still downloading at the end of the build
-  window (~0.5 GB of ~2.7 GB). They are **not** in the ZIP.
+- Both image archives downloaded, checksum-verified and extracted.
+- `data/raw/ham10000/images/` contains **10,015** JPEG images.
 - Cleaning produced `data/processed/metadata_clean.csv` with 10,015 rows,
   7,470 lesions and all seven classes.
-
-### 2.3 Split
-
-Executed on the real metadata:
+- Images are 600×450 RGB JPEGs; 0 missing and 0 unreadable.
+- Exact duplicates: 2 groups / 2 extra files, all within the same split;
+  0 cross-split duplicate groups.
 
 | Partition | Images | Lesions | % images |
 |---|---:|---:|---:|
@@ -70,104 +107,108 @@ Executed on the real metadata:
 - all 7 classes present in every partition
 - patient-level leakage possible because patient IDs are unavailable (stated).
 
-### 2.4 Tests
+---
 
-Command: `cd /home/umme/DermaCheck-AI && python3 -m pytest tests -q`
+## 4. Uncertainty and selective prediction
 
-Result: **91 passed, 1 skipped in 64.66 s**.
+The threshold was selected on validation only, using the pre-registered rule:
+highest τ with coverage ≥ 0.85 and selective error ≤ 0.25, otherwise the lowest
+error among τ values with coverage ≥ 0.85.
 
-Skip reason: `test_real_model_predicts_valid_label_if_available` requires
-`models/final/dermacheck_mobilenetv2.keras`, which does not exist.
+| Quantity | Validation | Test (at τ = 0.6167) |
+|---|---:|---:|
+| τ | 0.6167 | 0.6167 |
+| Coverage | 0.8505 | 0.8519 |
+| Selective error among covered | 0.1824 | 0.2002 |
+| Uncertain fraction | 0.1495 | 0.1481 |
 
-### 2.5 Explanations
+The validation constraint is met. This is a validation-selected operating point,
+not a guarantee of safety or out-of-distribution detection.
 
-- All seven fact sheets parse and version to `c2ccac9825d8`.
+---
+
+## 5. Application verification
+
+The application was started with `streamlit run app.py` and checked:
+
+- The entry point renders the designed interface (not raw Python source).
+- All six pages render: Home, Analyse Image, Results, How It Works, About,
+  Safety & Privacy.
+- Sidebar navigation and the Home/Results buttons move to the correct page.
+- The required safety statements are visible: **educational use only**, **not a
+  medical device**, **only dermatoscopic skin lesion images are supported**.
+- The missing-model state shows a clear, user-friendly message and does not
+  produce a prediction.
+- With the final model present, `DermaCheckPredictor` loaded it and returned a
+  real prediction using the validation-selected τ (`tau_source = validated`).
+- No academic or course information is displayed anywhere in the interface.
+
+---
+
+## 6. Explanations and LLM status
+
+- All seven fact sheets parse and version consistently.
 - Static fallback passes the production validator for every category.
 - Offline guard benchmark (`scripts/evaluate_llm.py`): 21 cases, 7 accept / 14
   reject, **21/21 decisions correct**, **14/14 expected error codes present**.
 - This is a validator benchmark on synthetic candidate outputs, **not** live LLM
   output. The report file says so in its `mode` and `note` fields.
-
-### 2.6 Timing
-
-`scripts/performance_test.py --runs 5` on this machine:
-
-- Upload validation + decode: median 149.3 ms, p95 180.0 ms.
-- Static explanation: median 3.1 ms, p95 13.5 ms.
-- CNN inference: **null — not measured**, because the model is absent.
-
-These are engineering timings on synthetic images, not accuracy or clinical
-performance.
+- Live LLM evaluation remains pending because no API credentials were provided.
+  Live latency, cost and refusal behaviour are therefore unknown.
 
 ---
 
-## 3. Why training was not completed
+## 7. Timing
 
-The two HAM10000 image archives total ~2.7 GB. The Dataverse download ran for
-the available build window at roughly 0.3 MB/s and reached ~0.5 GB. Training
-requires all 10,015 extracted images; the pipeline correctly raises
-`FileNotFoundError` instead of training on a partial corpus.
+Measured with `scripts/performance_test.py --runs 10` on 12 CPU cores:
 
-Options that were rejected:
+| Stage | Median | p95 |
+|---|---:|---:|
+| Upload validation + decode | 46.7 ms | 53.0 ms |
+| Static explanation fallback | 0.9 ms | 2.9 ms |
+| CNN inference | 85.4 ms | 1253.8 ms |
 
-- **Train on the partial ZIP:** invalid subset, unknown missing classes/lesions,
-  would produce a misleading "final" model.
-- **Use a Kaggle mirror:** the dataset licence and provenance would be unclear,
-  and Kaggle requires authentication not available here.
-- **Report plausible metrics from memory or a smoke test:** fabrication; the
-  smoke test is explicitly labelled invalid and writes only to
-  `models/checkpoints/smoke_test.keras`.
-- **Substitute a random/untrained model:** would violate the no-fake-results
-  requirement and endanger users.
+The CNN p95 includes a cold-start outlier; the median is the more representative
+steady-state value. These are engineering timings on synthetic images, not
+clinical performance.
 
-The application therefore shows:
+---
 
-> The trained model is not available. … The app will not produce placeholder
-> predictions.
+## 8. Tests
 
-## 4. What is needed to finish
+```
+103 passed, 0 skipped
+```
 
-1. Resume the download (the downloader writes to a temporary file and can be
-   re-run):
-   ```bash
-   python -m src.data.download --accept-cc-by-nc
-   ```
-2. Extract images and verify 10,015 files in `data/raw/ham10000/images/`.
-3. Run real training:
-   ```bash
-   python scripts/train_model.py
-   ```
-   With ~3.7 GB RAM and no GPU, batch size 16 may be slow; reduce batch size or
-   epochs only with the deviation documented.
-4. Evaluate validation, inspect τ, then run the single final test evaluation:
-   ```bash
-   python scripts/evaluate_model.py --partitions val
-   python scripts/evaluate_model.py --partitions val,test --final
-   ```
-5. Configure an LLM key and run `python scripts/evaluate_llm.py --live`.
-6. Deploy to Streamlit Community Cloud and record the URL **only after it works**.
-7. Run the user-testing protocol with real participants and fill the template.
-8. Re-run the test suite; the real-model test should then pass instead of skip.
+The final environment includes TensorFlow and the trained model, so the
+previously skipped model tests now run. The full suite covers upload validation,
+grouped splitting, real CNN output shape/save-load, real-model smoke inference,
+uncertainty, LLM validation/fallback, privacy, provider failures, model
+download, and Streamlit navigation.
 
-## 5. Integrity statement
+---
 
-No model accuracy, AUC, confusion matrix, deployment URL, API response, latency
-for CNN inference, or user feedback is invented in this repository. Where a value
+## 9. What remains pending
+
+1. **Live LLM evaluation** — requires provider credentials; no live API result is
+   claimed.
+2. **Public deployment URL** — the app is runnable locally and prepared for
+   Streamlit Community Cloud, but no URL is claimed.
+3. **User testing** — protocol/template exists; no participants were recruited.
+4. **Clinical validation** — no dermatologist review, no clinical trial and no
+   regulatory approval.
+5. **Model improvement** — MEL recall and macro-F1 remain below the exploratory
+   targets. Further work could use stronger lesion-aware augmentation, balanced
+   sampling, calibration, or a larger model, but none of those results are
+   claimed here.
+
+---
+
+## 10. Integrity statement
+
+No model accuracy, AUC, confusion matrix, deployment URL, API response, user
+feedback or clinical claim is invented in this repository. The reported metrics
+come from `scripts/evaluate_model.py` and the recorded artefacts. Where a value
 is unknown, the code returns "unavailable"/`null`, the UI shows an explicit
-message, and the documents say "pending". The only numeric evaluation results
-present are the real metadata/split statistics, the real test-suite result, the
-offline validator benchmark on synthetic vectors, and the real measured timings
-of components that did not need the missing model.
-
-## 6. Submission ZIP contents
-
-The ZIP contains source, tests, docs, fact sheets, evaluation prompts/templates
-and generated metadata/EDA artefacts, but **excludes**:
-
-- `data/raw/` (dataset and image archives),
-- `models/` (no trained model exists),
-- `.env` / secrets,
-- large caches.
-
-Generated EDA JSON/plots are included because they are genuine outputs from the
-real metadata; generated model metrics do not exist.
+message, and the documents say "pending". The model is an educational
+demonstrator, not a medical device.

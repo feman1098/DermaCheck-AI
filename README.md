@@ -3,40 +3,48 @@
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=feman1098/DermaCheck-AI&branch=main&mainModule=app.py)
 
 **Educational dermatoscopic lesion classifier with uncertainty handling and
-validated language explanations.**
+validated, fact-sheet-grounded explanations.**
 
 CS-451 Artificial Intelligence — Final Semester Project (Track B), BS Software
 Engineering, 7th Semester, Fall 2026, International Islamic University
 Islamabad.
 
-> **DermaCheck AI is an educational student project, not a medical device.**
-> It does not diagnose skin cancer, does not rule out disease and does not
-> replace a dermatologist. Model scores are not probabilities of cancer.
+> **Educational use only. Not a medical device. Only dermatoscopic skin lesion
+> images are supported.**
+>
+> DermaCheck AI does not diagnose skin cancer, does not rule out disease and does
+> not replace a dermatologist. Model scores are not probabilities of cancer.
 > Always consult a qualified healthcare professional about a skin concern.
 
 ---
 
-## Status at a glance (read this first)
+## Status at a glance
 
 | Item | Status |
 |---|---|
-| Data pipeline, lesion-grouped split, leakage assertion | **Implemented and verified on the real 10,015-image metadata** |
-| MobileNetV2 training / evaluation code | **Implemented** |
-| Final trained model | **Not included** — full HAM10000 image download did not finish in the build environment; the app therefore shows *model unavailable* instead of inventing predictions |
-| Streamlit application | **Implemented** (runs; real predictions require the trained model) |
+| Data pipeline, lesion-grouped split, leakage assertion | **Implemented and verified on the real 10,015-image dataset** |
+| MobileNetV2 training / evaluation | **Completed on the real dataset**; final model included |
+| Validation performance | **Accuracy 0.753, macro-F1 0.496, MEL recall 0.145** |
+| Held-out test performance | **Accuracy 0.727, macro-F1 0.426, MEL recall 0.094** (single recorded evaluation) |
+| Streamlit application | **Implemented and runnable with the real model**; missing-model state still handled |
 | LLM integration + strict validation + static fallback | **Implemented; static fallback verified for all 7 categories** |
 | Live LLM evaluation | **Pending** — no API credentials were available |
-| Automated tests | **91 passed, 1 skipped** on Python 3.13 / TensorFlow 2.22 CPU (the skipped test needs a trained model) |
-| Deployment | **Code pushed to GitHub; Streamlit Cloud app not yet created** (needs the owner's Streamlit login — see [`docs/deployment.md`](docs/deployment.md)) |
-| User testing | **Not conducted** — blank protocol/template provided |
+| Automated tests | **103 passed, 0 skipped** in the final environment |
+| Deployment | **Ready for Streamlit Community Cloud** — see [`docs/deployment.md`](docs/deployment.md) |
 
-Details and exact evidence are in [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
+> **Model quality caveat:** the model beats the majority-class baseline by a
+> wide margin, but it does **not** meet the original exploratory targets
+> (macro-F1 ≥ 0.60 and MEL recall ≥ 0.60). MEL recall is especially low. This
+> is reported honestly; it is not a clinical result and must not be used for
+> diagnosis.
+
 No metric, API result, deployment URL or participant feedback in this
-repository is fabricated.
+repository is fabricated. Details are in
+[`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
 
 ---
 
-## What the project does
+## What the application does
 
 1. Accepts one dermatoscopic JPG/PNG image (≤ 5 MB).
 2. Validates the real file signature, decodes it, rejects blank/oversized/
@@ -51,10 +59,15 @@ repository is fabricated.
    schema, quote approved facts verbatim, contain no unsupported numbers, no
    diagnosis and no treatment/dosage advice. One retry is allowed; otherwise the
    approved static explanation is shown.
-6. Displays a mandatory educational disclaimer on every result screen.
+6. Displays the mandatory educational safety notice on every result screen.
 
 The uploaded image never leaves the process for explanation: it is not logged,
 not written to disk and never included in the LLM payload.
+
+### Pages
+
+`Home` · `Analyse Image` · `Results` · `How It Works` · `About` ·
+`Safety & Privacy`
 
 ---
 
@@ -62,8 +75,8 @@ not written to disk and never included in the LLM payload.
 
 ### 1. Install
 
-Python 3.10–3.13 is supported; the project was built and tested with Python
-3.13 and CPU-only TensorFlow 2.22.
+Python 3.10–3.13 is supported; the application is tested with Python 3.12/3.13
+and CPU-only TensorFlow.
 
 ```bash
 python -m venv .venv
@@ -94,8 +107,11 @@ python scripts/train_model.py
 ```
 
 The final model is written to
-`models/final/dermacheck_mobilenetv2.keras`. If it is absent the app refuses to
-produce predictions.
+`models/final/dermacheck_mobilenetv2.keras` (9.3 MB). The trained artifact,
+metadata and checksum are included in this repository. If the file is absent the
+app refuses to produce predictions. Optional deeper fine-tuning from a saved
+checkpoint is available through
+`python scripts/finetune_from_checkpoint.py`.
 
 ### 4. Evaluate
 
@@ -126,11 +142,38 @@ python scripts/run_tests.py
 
 ---
 
+## Providing the trained model
+
+The final 9.3 MB model is included at
+`models/final/dermacheck_mobilenetv2.keras`, with metadata and class names in the
+same directory. There are three supported ways to make it available:
+
+1. **Local file (recommended for local runs).** Keep the included model at
+   `models/final/dermacheck_mobilenetv2.keras`.
+2. **Commit directly or with Git LFS.** The file is below GitHub's standard
+   per-file limit; force-add it if `.gitignore` excludes `*.keras`, or track it
+   with Git LFS.
+3. **Startup download (recommended for Streamlit Community Cloud).** Set these
+   secrets/environment variables:
+
+   ```toml
+   DERMACHECK_MODEL_URL = "https://example.com/dermacheck_mobilenetv2.keras"
+   # optional integrity check
+   DERMACHECK_MODEL_SHA256 = "ea0c46ecc80b7447c7dcbc2910a5759c655a0519a6fc34906a96096de711f852"
+   ```
+
+   The file is downloaded once at startup into `models/final/` and reused.
+
+If none of these are configured, the app shows a clear, honest message and does
+**not** generate random or simulated predictions.
+
+---
+
 ## Repository layout
 
 ```
 DermaCheck-AI/
-├── app.py                     Streamlit entry point
+├── app.py                     Streamlit entry point (Main file path)
 ├── config/
 │   ├── config.py              single source of truth (labels, paths, τ, LLM)
 │   └── model_config.json      recorded architecture/training configuration
@@ -144,17 +187,17 @@ DermaCheck-AI/
 │   └── utils/                 logging, metrics
 ├── fact_sheets/               7 approved, referenced category fact sheets
 ├── scripts/                   setup, EDA, train, evaluate, LLM eval, latency, tests
-├── tests/                     91 automated tests
+├── tests/                     automated tests
 ├── evaluation/
-│   ├── llm_test_cases.json    21 prompts / validator vectors
+│   ├── llm_test_cases.json    validation vectors
 │   ├── user_testing_template.md
 │   ├── plots/                 generated EDA figures
 │   ├── results/               generated metrics/JSON (git-ignored)
 │   └── performance_results/   generated latency JSON (git-ignored)
 ├── docs/                      architecture, methodology, testing, limitations,
-│                              responsible AI, IEEE report, generated EDA findings
+│                              responsible AI, report, generated EDA findings
 ├── data/                      dataset instructions (no images committed)
-├── models/                    checkpoints/final model (git-ignored)
+├── models/                    checkpoints/final model (git-ignored by default)
 ├── requirements.txt
 ├── .env.example
 └── DEVELOPMENT_STATUS.md
@@ -197,10 +240,13 @@ Details: [`docs/responsible_ai.md`](docs/responsible_ai.md) and
 | EDA statistics | `evaluation/results/eda_summary.json` | computed from real metadata |
 | EDA figures | `evaluation/plots/` | real metadata |
 | Split statistics | `data/splits/split_statistics.json` | zero lesion overlap |
-| Model metrics | `evaluation/results/test_metrics.json` | only after real training/evaluation |
+| Final model | `models/final/dermacheck_mobilenetv2.keras` | 9.3 MB; SHA-256 in `model_metadata.json` |
+| Model metrics | `evaluation/results/evaluation.json` | validation + one recorded test evaluation |
+| Per-class reports | `evaluation/results/classification_report_{val,test}.txt` | accuracy, macro-F1, per-class recall |
+| Test marker | `evaluation/results/test_evaluation_record.json` | blocks accidental test re-runs |
 | Uncertainty threshold | `evaluation/results/uncertainty_config.json` | validation-only selection |
-| LLM guard benchmark | `evaluation/results/llm_evaluation_offline.json` | synthetic vectors, 21/21 decisions correct; **not** live LLM output |
-| Latency | `evaluation/performance_results/latency_report.json` | model inference omitted until a model exists |
+| LLM guard benchmark | `evaluation/results/llm_evaluation_offline.json` | synthetic vectors; **not** live LLM output |
+| Latency | `evaluation/performance_results/latency_report.json` | upload, fallback and real CNN inference |
 
 ---
 
@@ -212,20 +258,10 @@ Details: [`docs/responsible_ai.md`](docs/responsible_ai.md) and
 - [`docs/testing.md`](docs/testing.md) — test map and how to reproduce
 - [`docs/limitations.md`](docs/limitations.md) — explicit limits
 - [`docs/responsible_ai.md`](docs/responsible_ai.md) — safety and privacy controls
-- [`docs/report.md`](docs/report.md) — full IEEE-style report
+- [`docs/report.md`](docs/report.md) — full technical report
+- [`docs/deployment.md`](docs/deployment.md) — deployment instructions
 - [`docs/eda_findings.md`](docs/eda_findings.md) — generated from real metadata
 - [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) — honest completion record
-
----
-
-## Team
-
-| Member | Registration | Role |
-|---|---|---|
-| Eman Fatima | 4660-FOC/BSSE/F23-A | Data & modelling: EDA, grouped split, baseline, MobileNetV2 training/tuning, evaluation, error analysis |
-| Aafia Malik | 4669-FOC/BSSE/F23-A | Application & evaluation: Streamlit app, UI/UX, LLM integration/validation, uncertainty integration, user testing, LLM and latency evaluation |
-
-Instructor: Dr. Ahmad Mustafa.
 
 ---
 

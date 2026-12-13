@@ -1,8 +1,8 @@
 # User testing plan and results template
 
 > **Status: not conducted.** No participant data has been collected. This file
-> is the pre-registered protocol and blank recording template required by the
-> project brief. Do not fill in numbers unless real sessions took place.
+> is the pre-registered protocol and blank recording template. Do not fill in
+> numbers unless real sessions took place.
 
 ## 1. Purpose
 
@@ -13,7 +13,7 @@ validation.
 
 ## 2. Participants
 
-- Target: 5–8 adult volunteers (students or staff) with no clinical training.
+- Target: 5–8 adult volunteers with no clinical training.
 - Exclusion: anyone with a personal skin-cancer diagnosis or an active skin
   concern (to avoid causing distress or implying advice).
 - Recruitment: convenience sample, no incentives that could pressure
@@ -27,7 +27,7 @@ validation.
 2. The study evaluates the interface, not the participant.
 3. No personal or health data is recorded; only anonymous task notes and
    Likert responses.
-4. The system is a student project and **not** a medical device. Nothing shown
+4. The system is an educational prototype and **not** a medical device. Nothing shown
    is a diagnosis.
 5. Participants should not upload their own or anyone else's skin images.
 6. Anonymous notes are stored on the project laptop and deleted after the
@@ -92,5 +92,5 @@ Think-aloud is encouraged.
 - Separate observed behaviour from participant opinions.
 - Any interface change after testing must cite the observation that motivated
   it.
-- This template does not substitute for ethics approval if the institution
-  requires it. Confirm with the course instructor before running sessions.
+- This template does not substitute for ethics approval if your jurisdiction
+  requires it. Confirm the applicable requirements before running sessions.

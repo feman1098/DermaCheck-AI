@@ -1,0 +1,113 @@
+{
+  "images": 10015,
+  "lesions": 7470,
+  "classes": [
+    {
+      "label": "AKIEC",
+      "images": 327,
+      "lesions": 228,
+      "percentage": 3.27,
+      "name": "Actinic Keratoses and Intraepithelial Carcinoma"
+    },
+    {
+      "label": "BCC",
+      "images": 514,
+      "lesions": 327,
+      "percentage": 5.13,
+      "name": "Basal Cell Carcinoma"
+    },
+    {
+      "label": "BKL",
+      "images": 1099,
+      "lesions": 727,
+      "percentage": 10.97,
+      "name": "Benign Keratosis-like Lesions"
+    },
+    {
+      "label": "DF",
+      "images": 115,
+      "lesions": 73,
+      "percentage": 1.15,
+      "name": "Dermatofibroma"
+    },
+    {
+      "label": "MEL",
+      "images": 1113,
+      "lesions": 614,
+      "percentage": 11.11,
+      "name": "Melanoma"
+    },
+    {
+      "label": "NV",
+      "images": 6705,
+      "lesions": 5403,
+      "percentage": 66.95,
+      "name": "Melanocytic Nevi"
+    },
+    {
+      "label": "VASC",
+      "images": 142,
+      "lesions": 98,
+      "percentage": 1.42,
+      "name": "Vascular Lesions"
+    }
+  ],
+  "age": {
+    "count": 9958,
+    "missing": 57,
+    "mean": 51.86,
+    "median": 50.0,
+    "min": 0.0,
+    "max": 85.0
+  },
+  "sex": {
+    "male": 5406,
+    "female": 4552,
+    "unknown": 57
+  },
+  "localization": {
+    "back": 2192,
+    "lower extremity": 2077,
+    "trunk": 1404,
+    "upper extremity": 1118,
+    "abdomen": 1022,
+    "face": 745,
+    "chest": 407,
+    "foot": 319,
+    "unknown": 234,
+    "neck": 168,
+    "scalp": 128,
+    "hand": 90,
+    "ear": 56,
+    "genital": 48,
+    "acral": 7
+  },
+  "diagnosis_type": {
+    "histo": 5340,
+    "follow_up": 3704,
+    "consensus": 902,
+    "confocal": 69
+  },
+  "images_per_lesion": {
+    "mean": 1.341,
+    "max": 6
+  },
+  "images_per_class": {
+    "AKIEC": 327,
+    "BCC": 514,
+    "BKL": 1099,
+    "DF": 115,
+    "MEL": 1113,
+    "NV": 6705,
+    "VASC": 142
+  },
+  "lesions_per_class": {
+    "AKIEC": 228,
+    "BCC": 327,
+    "BKL": 727,
+    "DF": 73,
+    "MEL": 614,
+    "NV": 5403,
+    "VASC": 98
+  }
+}

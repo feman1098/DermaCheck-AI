@@ -1,0 +1,2 @@
+partition,baseline_accuracy,baseline_macro_f1,model_accuracy,model_macro_f1,model_mel_recall,macro_f1_improvement
+val,0.6694619147449337,0.11457274412485798,0.716282320055905,0.42412848452671054,0.11320754716981132,0.3095557404018526

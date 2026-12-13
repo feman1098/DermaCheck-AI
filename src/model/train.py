@@ -113,6 +113,8 @@ def train(
     dropout: float = config.TRAIN_CONFIG.dropout,
     unfreeze_last_n: int = config.TRAIN_CONFIG.unfreeze_last_n_layers,
     patience: int = config.TRAIN_CONFIG.early_stopping_patience,
+    class_weight_power: float = 0.5,
+    label_smoothing: float = 0.05,
     fine_tune: bool = True,
     smoke_test: bool = False,
     limit_per_class: Optional[int] = None,
@@ -158,15 +160,19 @@ def train(
             "batch_label_shape": list(batch[1].shape),
         }
 
-    class_weights = compute_class_weights(train_frame["label_index"].tolist())
-    LOGGER.info("Class weights: %s", class_weights)
+    class_weights = compute_class_weights(
+        train_frame["label_index"].tolist(), power=class_weight_power
+    )
+    LOGGER.info(
+        "Class weights (power=%.2f): %s", class_weight_power, class_weights
+    )
 
     model = build_model(
         dropout=dropout,
         weights="imagenet",
         trainable_base=False,
     )
-    compile_model(model, learning_rate=stage1_lr)
+    compile_model(model, learning_rate=stage1_lr, label_smoothing=label_smoothing)
 
     run_tag = "smoke_test" if smoke_test else datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     checkpoint_1 = config.CHECKPOINT_DIR / f"stage1_{run_tag}.keras"
@@ -202,18 +208,30 @@ def train(
         LOGGER.info(
             "Stage 2: fine-tuning with %d trainable base layers", trainable_base_layers
         )
-        compile_model(model, learning_rate=stage2_lr)
+        compile_model(model, learning_rate=stage2_lr, label_smoothing=label_smoothing)
+        initial_epoch = len(history_stage1.history.get("loss", []))
         history_stage2 = model.fit(
             train_dataset,
             validation_data=val_dataset,
-            epochs=stage1_epochs + stage2_epochs,
-            initial_epoch=len(history_stage1.history.get("loss", [])),
+            epochs=initial_epoch + stage2_epochs,
+            initial_epoch=initial_epoch,
             class_weight=class_weights,
             callbacks=_callbacks(checkpoint_2, history_2, patience, 1),
             verbose=2,
         )
 
-    best_model_path = checkpoint_2 if checkpoint_2.exists() else checkpoint_1
+    def _best(history) -> float:
+        values = history.history.get("val_macro_f1", []) if history is not None else []
+        return max(float(v) for v in values) if values else float("-inf")
+
+    stage1_best = _best(history_stage1)
+    stage2_best = _best(history_stage2)
+    if checkpoint_2.exists() and stage2_best > stage1_best:
+        best_model_path = checkpoint_2
+        selected_stage = "stage2"
+    else:
+        best_model_path = checkpoint_1
+        selected_stage = "stage1"
     if not best_model_path.exists():  # pragma: no cover - defensive
         raise RuntimeError("Training finished without producing a checkpoint")
     model = load_model(
@@ -266,6 +284,11 @@ def train(
         "dropout": dropout,
         "unfreeze_last_n_layers": unfreeze_last_n,
         "trainable_base_layers": trainable_base_layers,
+        "selected_stage": selected_stage,
+        "stage1_best_val_macro_f1": None if stage1_best == float("-inf") else stage1_best,
+        "stage2_best_val_macro_f1": None if stage2_best == float("-inf") else stage2_best,
+        "class_weight_power": class_weight_power,
+        "label_smoothing": label_smoothing,
         "class_weights": {str(k): v for k, v in class_weights.items()},
         "final_epoch_metrics": final_train_metrics,
         "history_files": history_paths,
@@ -312,6 +335,24 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         type=int,
         default=config.TRAIN_CONFIG.unfreeze_last_n_layers,
     )
+    parser.add_argument(
+        "--class-weight-power",
+        type=float,
+        default=0.5,
+        help="Power applied to balanced class weights (0.5 = gentler).",
+    )
+    parser.add_argument(
+        "--label-smoothing",
+        type=float,
+        default=0.05,
+        help="Label smoothing used in both training stages.",
+    )
+    parser.add_argument(
+        "--patience",
+        type=int,
+        default=config.TRAIN_CONFIG.early_stopping_patience,
+        help="Early-stopping patience in epochs.",
+    )
     parser.add_argument("--no-finetune", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
@@ -341,6 +382,9 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         stage2_lr=args.stage2_lr,
         dropout=args.dropout,
         unfreeze_last_n=args.unfreeze_last_n,
+        patience=args.patience,
+        class_weight_power=args.class_weight_power,
+        label_smoothing=args.label_smoothing,
         fine_tune=not args.no_finetune,
         smoke_test=args.smoke_test,
         limit_per_class=args.limit_per_class,

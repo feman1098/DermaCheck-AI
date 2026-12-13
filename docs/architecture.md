@@ -2,8 +2,8 @@
 
 ## 1. Design goals
 
-DermaCheck AI separates four concerns that are often entangled in student
-projects: **data integrity**, **model honesty**, **language safety** and
+DermaCheck AI separates four concerns that are often entangled in
+machine-learning systems: **data integrity**, **model honesty**, **language safety** and
 **privacy**. Each concern has an explicit boundary and a failure mode that is
 visible rather than hidden.
 
@@ -42,7 +42,7 @@ only `(category, model_score)` and loads the approved fact sheet itself.
 | `src/data/metadata.py` | cleaning, label mapping, validation | reports issues; raises on unknown labels |
 | `src/data/splitting.py` | two-stage lesion-grouped split | `AssertionError` on leakage |
 | `src/data/preprocessing.py` | deterministic 224×224 input pipeline | raises on missing files |
-| `src/data/augmentation.py` | training-only flips/rotation/brightness | never used for val/test |
+| `src/data/augmentation.py` | training-only standard/strong augmentation | never used for val/test |
 | `src/model/architecture.py` | MobileNetV2 + head, fine-tuning, compile | raises without TF |
 | `src/model/train.py` | two-stage training, checkpoints, run record | writes no final model on smoke test |
 | `src/model/evaluate.py` | baseline, metrics, τ, single test gate | refuses a second test run |
@@ -88,7 +88,7 @@ contains placeholders. The app starts without any key.
 
 ## 6. Deployment shape
 
-The intended deployment is Streamlit Community Cloud with the model stored via
-the platform's large-file mechanism (or downloaded at startup), because the
-model exceeds normal Git limits. The repository does not claim a live
-deployment; see `DEVELOPMENT_STATUS.md`.
+The intended deployment is Streamlit Community Cloud. The final model is 9.3 MB,
+so it can be committed directly or downloaded from a release asset at startup;
+it is below GitHub's standard per-file limit. The repository does not claim a
+live deployment; see `DEVELOPMENT_STATUS.md`.

@@ -1,0 +1,57 @@
+{
+  "dataset": "HAM10000",
+  "num_classes": 7,
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "classes": [
+    {
+      "index": 0,
+      "code": "AKIEC",
+      "name": "Actinic Keratoses and Intraepithelial Carcinoma",
+      "description": "Sun-related scaly skin lesions, including an early form of squamous cell carcinoma in situ."
+    },
+    {
+      "index": 1,
+      "code": "BCC",
+      "name": "Basal Cell Carcinoma",
+      "description": "A common type of skin cancer that arises from basal cells in the outer layer of the skin."
+    },
+    {
+      "index": 2,
+      "code": "BKL",
+      "name": "Benign Keratosis-like Lesions",
+      "description": "A group of non-cancerous skin growths such as seborrhoeic keratoses and solar lentigines."
+    },
+    {
+      "index": 3,
+      "code": "DF",
+      "name": "Dermatofibroma",
+      "description": "A common, usually benign firm nodule in the skin."
+    },
+    {
+      "index": 4,
+      "code": "MEL",
+      "name": "Melanoma",
+      "description": "A malignant tumour that develops from pigment-producing cells (melanocytes)."
+    },
+    {
+      "index": 5,
+      "code": "NV",
+      "name": "Melanocytic Nevi",
+      "description": "Common moles, usually benign collections of pigment-producing cells."
+    },
+    {
+      "index": 6,
+      "code": "VASC",
+      "name": "Vascular Lesions",
+      "description": "Lesions formed by blood vessels, such as angiomas and haemorrhage-related spots."
+    }
+  ]
+}

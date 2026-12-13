@@ -1,35 +1,37 @@
 # DermaCheck AI: An Educational Dermatoscopic Lesion Classifier with Uncertainty Handling and Validated Language Explanations
 
-**Eman Fatima (4660-FOC/BSSE/F23-A), Aafia Malik (4669-FOC/BSSE/F23-A)**
-Department of Software Engineering, International Islamic University Islamabad, Pakistan
-Course: CS-451 Artificial Intelligence, Final Semester Project (Track B), Fall 2026
-Instructor: Dr. Ahmad Mustafa
+DermaCheck AI — Technical Report
 
 ---
 
 ## Abstract
 
-This paper reports the design, implementation and honest evaluation status of
-DermaCheck AI, a student project that classifies dermatoscopic skin-lesion
+This paper reports the design, implementation and honest evaluation of
+DermaCheck AI, an educational system that classifies dermatoscopic skin-lesion
 images into the seven HAM10000 categories and explains the predicted category in
 plain language. A MobileNetV2 transfer-learning model is trained under a
-lesion-grouped, two-stage split (7,153/1,431/1,431 images) that provably prevents
-lesion leakage. A validation-selected uncertainty threshold makes the system
-abstain when its top softmax score is low, and a constrained language-model
-pipeline explains confident categories using only approved fact-sheet content.
-Every explanation must satisfy a strict JSON schema, quote approved facts
-verbatim, avoid unsupported numbers, diagnosis and treatment language, and
-include an educational limitation and professional-assessment reminder; invalid
-output is retried once and then replaced by a validated static explanation.
-Privacy controls keep uploads in memory and exclude images from language-model
-requests. The implementation passes 91 automated tests (1 skipped because no
-trained model artefact exists in the build environment) and demonstrates zero
-lesion overlap on the real 10,015-image metadata. The full image corpus did not
-finish downloading in the constrained build environment, so no model accuracy is
-reported and the application displays an explicit "model unavailable" state
-instead of fabricating predictions. Likewise, live LLM behaviour and user
-testing remain pending. The contribution is therefore a reproducible,
-safety-oriented system and protocol, not a clinical result.
+lesion-grouped split (7,153/1,431/1,431 images) that provably prevents lesion
+leakage. A validation-selected uncertainty threshold makes the system abstain
+when its top softmax score is low, and a constrained language-model pipeline
+explains confident categories using only approved fact-sheet content. Every
+explanation must satisfy a strict JSON schema, quote approved facts verbatim,
+avoid unsupported numbers, diagnosis and treatment language, and include an
+educational limitation and professional-assessment reminder; invalid output is
+retried once and then replaced by a validated static explanation. Privacy
+controls keep uploads in memory and exclude images from language-model requests.
+
+The final model reached **0.753 validation accuracy, 0.496 validation macro-F1
+and 0.145 validation MEL recall**; on the single recorded held-out test
+evaluation it reached **0.727 accuracy, 0.426 macro-F1 and 0.094 MEL recall**.
+The majority-class baseline macro-F1 is 0.115. The validation-selected threshold
+τ = 0.6167 gives 0.8505 coverage and 0.1824 selective error on validation. The
+model therefore improves substantially over the baseline but does **not** meet
+the original exploratory targets (macro-F1 ≥ 0.60, MEL recall ≥ 0.60), and MEL
+recall remains low. The implementation passes **103 automated tests with no
+skips** and demonstrates zero lesion overlap on the real 10,015-image dataset.
+Live LLM behaviour and user testing remain pending. The contribution is a
+reproducible, safety-oriented system and an honest evaluation record, not a
+clinical result.
 
 **Index Terms**—skin lesion classification, HAM10000, MobileNetV2, uncertainty,
 selective prediction, large language models, output validation, responsible AI.
@@ -40,9 +42,9 @@ selective prediction, large language models, output validation, responsible AI.
 
 Dermatoscopic image analysis is a well-studied application of convolutional
 neural networks (CNNs) [4], and public datasets such as HAM10000 have made
-reproducible coursework possible [1]. At the same time, large language models
-(LLMs) can produce fluent but unsupported medical statements [9], [10]. A
-student project that simply connects a classifier to an LLM would demonstrate
+reproducible research possible [1]. At the same time, large language models
+(LLMs) can produce fluent but unsupported medical statements [9], [10]. An
+educational system that simply connects a classifier to an LLM would demonstrate
 neither reliable modelling nor safe communication.
 
 DermaCheck AI addresses a narrower question: can a small, reproducible CNN
@@ -82,8 +84,8 @@ reliable out-of-distribution detectors [8], a limitation we state explicitly.
 
 **LLM safety.** Foundation models carry broad risks [9] and can encode clinical
 knowledge while still producing unsupported claims [10]. Constraining the model
-to approved content and validating its output is a pragmatic mitigation for a
-course project, not a guarantee of truth.
+to approved content and validating its output is a pragmatic mitigation for an
+educational system, not a guarantee of truth.
 
 **Responsible AI.** Technical and ethical safeguards must be designed together;
 principles alone are insufficient [11], and health algorithms can encode bias
@@ -94,7 +96,7 @@ implying clinical authority.
 
 HAM10000 (Harvard Dataverse, DOI 10.7910/DVN/DBW86T, version 4.0) contains
 10,015 dermatoscopic images from 7,470 lesions [1]. The record is licensed
-**CC BY-NC 4.0**; this project uses it for non-commercial coursework with
+**CC BY-NC 4.0**; this project uses it for non-commercial purposes with
 attribution. The metadata has eight fields (`lesion_id, image_id, dx, dx_type,
 age, sex, localization, dataset`). Cleaning found zero duplicate image IDs, zero
 unknown diagnoses, zero missing lesion IDs and 57 missing ages; all 10,015 rows
@@ -192,79 +194,101 @@ Completions API; credentials are supplied via environment variables.
 
 ## VI. Evaluation and Results
 
-### A. What was completed
+### A. Completed experiments
 
-- The real metadata was downloaded, cleaned and summarised (Table I).
-- The two-stage split was executed on all 10,015 images: 7,153/1,431/1,431 with
-  **zero lesion overlap** and all seven classes present in each partition.
-- The automated suite recorded **91 passed, 1 skipped** in 64.66 s. The skip is
-  the real-model integration test, which requires a trained artefact.
+- The real metadata and all 10,015 images were downloaded, cleaned and
+  summarised (Table I).
+- The two-stage split was executed: 7,153/1,431/1,431 with **zero lesion
+  overlap** and all seven classes present in each partition.
+- A MobileNetV2 transfer-learning model was trained in three passes: a
+  two-stage run with balanced weights, a two-stage run with softer class weights
+  and label smoothing, and a warm-start fine-tuning pass from the best run-2
+  checkpoint. The final model uses 13 trainable MobileNetV2 layers and
+  validation-selected early stopping (best epoch 5).
+- The automated suite recorded **103 passed, 0 skipped** in the final
+  environment, including real-model inference.
 - The LLM guard was benchmarked offline on 21 pre-registered cases (7 valid, 14
   adversarial): **21/21 decisions correct**, and the expected error code was
   produced in **14/14** rejection cases. These are synthetic validator vectors,
   not live LLM generations.
-- Upload validation and static explanation latency were measured on synthetic
-  in-memory images: median 149.3 ms (p95 180.0 ms, n = 5) and median 3.1 ms
-  (p95 13.5 ms, n = 7), respectively, on an 8-core CPU. These are engineering
-  timings, not clinical performance.
+- Upload validation, static explanation and CNN inference latency were measured
+  on synthetic in-memory images: median 46.7 ms (p95 53.0 ms), median 0.9 ms
+  (p95 2.9 ms) and median 85.4 ms (p95 1253.8 ms including a cold-start outlier),
+  respectively, on a 12-core CPU. These are engineering timings, not clinical
+  performance.
 
-### B. What is pending
+### B. Model results
 
-**TABLE II — Model results (pending)**
+**TABLE II — Model results**
 
 | Metric | Validation | Test |
-|---|---|---|
-| Accuracy | — | — |
-| Macro-F1 | — | — |
-| MEL recall | — | — |
-| Baseline macro-F1 | — | — |
-| Coverage at τ | — | — |
-| Selective error at τ | — | — |
+|---|---:|---:|
+| Accuracy | 0.7533 | 0.7275 |
+| Macro-F1 | 0.4961 | 0.4261 |
+| Weighted-F1 | 0.6971 | 0.6584 |
+| Top-3 accuracy | 0.9427 | 0.9378 |
+| MEL recall | 0.1447 | 0.0943 |
+| Baseline macro-F1 | 0.1146 | 0.1146 |
+| Coverage at τ | 0.8505 | 0.8519 |
+| Selective error at τ | 0.1824 | 0.2002 |
 
-No values are entered because the HAM10000 image archives did not finish
-downloading in the build environment (≈400 MB of 2.7 GB at the last check), so
-training and evaluation were not run. The application raises `ModelUnavailable`
-and displays instructions instead of predicting. This is intentional: fabricated
-or placeholder metrics would invalidate the project.
+The threshold τ = 0.6167 was selected on validation only and satisfies the
+pre-registered coverage/error window. Test per-class recall is: AKIEC 0.174,
+BCC 0.311, BKL 0.166, DF 0.294, MEL 0.094, NV 0.991, VASC 0.750. The model
+clearly beats the majority-class baseline but remains far from the exploratory
+targets of macro-F1 ≥ 0.60 and MEL recall ≥ 0.60. MEL recall is the main
+weakness; the model should not be interpreted as a melanoma detector.
 
-Live LLM evaluation is also pending: no API credentials were available. The
-offline benchmark measures the validator, not provider behaviour, latency or
-cost. User testing and deployment were not performed; a blank protocol and
-template are provided.
+### C. Pending work
 
-### C. Discussion
+Live LLM evaluation remains pending because no API credentials were available;
+the offline benchmark measures the validator, not provider behaviour, latency or
+cost. User testing, a public deployment URL and clinical validation were not
+performed. Further model work could explore lesion-aware augmentation, balanced
+sampling, calibration or larger architectures, but no such results are claimed.
 
-The completed work supports three claims. First, lesion grouping is not cosmetic:
+### D. Discussion
+
+The completed work supports four claims. First, lesion grouping is not cosmetic:
 2,545 lesions contribute more than one image, and an image-level split would
-leak identity. Second, a schema-and-grounding validator can reliably reject the
-adversarial patterns it was designed for; all 14 adversarial vectors were
-rejected for the expected reason. Third, a static fallback makes the application
-usable and safe-by-default without an API key.
+leak identity. Second, transfer learning can beat a majority-class baseline by a
+wide margin on this split, but the absolute performance is modest and
+rare-class recall is poor. Third, a schema-and-grounding validator can reliably
+reject the adversarial patterns it was designed for; all 14 adversarial vectors
+were rejected for the expected reason. Fourth, a static fallback makes the
+application usable and safe-by-default without an API key.
 
 The work does **not** support claims about diagnostic accuracy, calibration,
-fairness, live LLM quality or usability. Those require the missing experiments.
+fairness, live LLM quality or usability. The uncertainty threshold is a
+validation-selected selective-prediction rule, not an out-of-distribution
+detector or a safety guarantee.
 
 ## VII. Limitations
 
 The dataset is from two collection sites and its skin-type coverage is
 incomplete, so external validity is unknown. Patient-level leakage cannot be
 excluded. Softmax scores are not calibrated probabilities and a threshold is not
-a validated OOD detector. The LLM validator cannot prove free text true, and
-live provider behaviour is untested. No model was trained in this environment,
-so all accuracy claims are deferred. No clinician reviewed outputs, no user study
-was run and no deployment exists. Full details are in `docs/limitations.md`.
+a validated OOD detector. The final model's absolute performance is modest:
+validation macro-F1 0.496 and test macro-F1 0.426, with test MEL recall 0.094;
+it overfits (final-epoch train macro-F1 0.874 vs validation 0.495). It must not
+be interpreted as a melanoma detector or a clinical tool. The LLM validator
+cannot prove free text true, and live provider behaviour is untested. No
+clinician reviewed outputs, no user study was run and no public deployment
+exists. Full details are in `docs/limitations.md`.
 
 ## VIII. Conclusion and Future Work
 
 DermaCheck AI delivers a complete, tested, reproducible *system* for
 lesion-grouped classification, uncertainty-aware abstention and grounded
-language explanations, together with an explicit record of what remains
-unfinished. The immediate next step is to finish the image download, train the
-frozen recipe, evaluate validation only, select τ, and then perform the single
-final test evaluation. After that, live LLM evaluation with a real provider,
+language explanations, together with an honest record of what remains
+unfinished. The final MobileNetV2 model was trained, validation-tuned and
+evaluated once on the held-out test partition. It beats the majority-class
+baseline but remains below the exploratory performance targets, especially for
+MEL recall. Future work should focus on lesion-aware augmentation, balanced
+sampling or calibration, followed by live LLM evaluation with a real provider,
 clinician review of explanations, user testing with the provided protocol and a
-fairness analysis across available metadata subgroups are required before any
-real-world claim could be considered.
+fairness analysis across available metadata subgroups. No real-world clinical
+claim is made.
 
 ## References
 

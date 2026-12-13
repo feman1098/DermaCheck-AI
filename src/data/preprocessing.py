@@ -63,16 +63,28 @@ def preprocess_image(path: Path | str | bytes) -> np.ndarray:
     return preprocess_image_array(load_image(path))
 
 
-def compute_class_weights(labels: Sequence[int]) -> Dict[int, float]:
-    """Balanced class weights for the training partition only."""
+def compute_class_weights(
+    labels: Sequence[int], power: float = 1.0
+) -> Dict[int, float]:
+    """Class weights for the training partition only.
+
+    ``power=1.0`` returns sklearn's balanced weights.  Values below 1.0 soften
+    the correction for very rare classes, which reduces the risk of the model
+    collapsing all rare predictions onto a single class.
+    """
 
     from sklearn.utils.class_weight import compute_class_weight
 
+    if power <= 0:
+        raise ValueError("class-weight power must be positive")
     labels_array = np.asarray(labels)
     present = np.unique(labels_array)
     weights = compute_class_weight(
         class_weight="balanced", classes=present, y=labels_array
     )
+    if power != 1.0:
+        weights = np.power(weights, float(power))
+        weights = weights / float(np.mean(weights))
     return {int(label): float(weight) for label, weight in zip(present, weights)}
 
 
@@ -96,6 +108,7 @@ def build_dataset(
     seed: int = config.RANDOM_SEED,
     shuffle_buffer: int = 1000,
     cache: bool = False,
+    augmentation_strength: str = "standard",
 ):
     """Create a ``tf.data.Dataset`` for one partition.
 
@@ -128,7 +141,7 @@ def build_dataset(
     if training:
         from src.data.augmentation import build_augmentation
 
-        augmenter = build_augmentation()
+        augmenter = build_augmentation(strength=augmentation_strength)
         dataset = dataset.map(
             lambda image, label: (augmenter(image, training=True), label),
             num_parallel_calls=tf.data.AUTOTUNE,

@@ -1,0 +1,67 @@
+{
+  "status": "completed",
+  "smoke_test": false,
+  "model_path": "models/final/dermacheck_mobilenetv2.keras",
+  "best_checkpoint": "models/checkpoints/stage2_20261212-184208.keras",
+  "trained_at_utc": "2026-12-12T19:31:02+00:00",
+  "duration_seconds": 2941.8,
+  "split_manifest": "data/splits/split_manifest_validated.csv",
+  "train_images": 7153,
+  "val_images": 1431,
+  "test_images_not_used": 1431,
+  "limit_per_class": null,
+  "batch_size": 8,
+  "stage1_epochs_requested": 8,
+  "stage2_epochs_requested": 6,
+  "stage1_epochs_ran": 8,
+  "stage2_epochs_ran": 6,
+  "stage1_learning_rate": 0.001,
+  "stage2_learning_rate": 0.0001,
+  "dropout": 0.3,
+  "unfreeze_last_n_layers": 30,
+  "trainable_base_layers": 19,
+  "class_weights": {
+    "0": 4.3669108669108665,
+    "1": 2.791959406713505,
+    "2": 1.3017288444040036,
+    "3": 12.461672473867596,
+    "4": 1.2853548966756514,
+    "5": 0.2133758911791904,
+    "6": 10.018207282913165
+  },
+  "final_epoch_metrics": {
+    "accuracy": 0.825248122215271,
+    "loss": 0.5463377237319946,
+    "macro_f1": 0.6746149063110352,
+    "val_accuracy": 0.6512928009033203,
+    "val_loss": 1.3926451206207275,
+    "val_macro_f1": 0.32178619503974915,
+    "learning_rate": 0.0002500000118743628,
+    "stage2_accuracy": 0.8123863935470581,
+    "stage2_loss": 0.6039276123046875,
+    "stage2_macro_f1": 0.6588523983955383,
+    "stage2_val_accuracy": 0.5953878164291382,
+    "stage2_val_loss": 1.6009793281555176,
+    "stage2_val_macro_f1": 0.3563346266746521,
+    "stage2_learning_rate": 4.999999873689376e-05
+  },
+  "history_files": [
+    "evaluation/results/history_stage1_20261212-184208.csv",
+    "evaluation/results/history_stage2_20261212-184208.csv"
+  ],
+  "random_seed": 42,
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "environment": {
+    "python": "3.13.15",
+    "tensorflow": "2.22.0",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  }
+}

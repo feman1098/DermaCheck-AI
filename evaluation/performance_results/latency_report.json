@@ -1,0 +1,29 @@
+{
+  "generated_at_utc": "2026-12-13T03:24:17+00:00",
+  "python": "3.13.15",
+  "cpu_count": 12,
+  "runs_requested": 10,
+  "model_available": true,
+  "note": "Synthetic images are used only for timing. No accuracy claims are derived from this script.",
+  "upload_validation": {
+    "runs": 10,
+    "median_ms": 46.7,
+    "mean_ms": 46.7,
+    "p95_ms": 53.0,
+    "max_ms": 53.0
+  },
+  "static_explanation": {
+    "runs": 7,
+    "median_ms": 0.9,
+    "mean_ms": 1.2,
+    "p95_ms": 2.9,
+    "max_ms": 2.9
+  },
+  "cnn_inference": {
+    "runs": 10,
+    "median_ms": 85.4,
+    "mean_ms": 201.1,
+    "p95_ms": 1253.8,
+    "max_ms": 1253.8
+  }
+}

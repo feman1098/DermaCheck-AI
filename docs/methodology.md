@@ -5,7 +5,7 @@
 HAM10000 (Harvard Dataverse, DOI 10.7910/DVN/DBW86T, version 4.0) contains
 10,015 dermatoscopic images from 7,470 lesions across seven diagnostic
 categories. The record's terms are CC BY-NC 4.0; use is limited to
-non-commercial coursework with attribution. The metadata file used here has
+non-commercial purposes with attribution. The metadata file used here has
 10,015 rows and the expected seven `dx` codes; no rows were dropped during
 cleaning (0 duplicate image IDs, 0 unknown diagnoses, 0 missing lesion IDs).
 
@@ -52,7 +52,10 @@ Training and evaluation read that manifest rather than re-splitting.
   to [-1, 1]. The same function is used in training, evaluation and the app.
 - Training-only augmentation: random horizontal and vertical flip, rotation
   ±0.05 (≈±18°), brightness ±0.08. Validation/test are deterministic.
-- No augmentation of the minority classes beyond the sampler weights.
+- A stronger augmentation option (zoom, translation, contrast and larger
+  rotation) is available through `build_augmentation(strength="strong")` for
+  experiments, but the final model used the standard pipeline above.
+- No augmentation of the minority classes beyond the class-weighted loss.
 
 ## 4. Model and training
 
@@ -60,12 +63,18 @@ Training and evaluation read that manifest rather than re-splitting.
 - Head: GlobalAveragePooling2D → Dropout(0.3) → Dense(7, softmax). No extra
   dense layer by default, which keeps the parameter count and overfitting risk
   low for a 3 GB CPU environment.
-- Loss: categorical cross-entropy with class weights computed from the training
-  partition only (`n_samples / (n_classes × count)`).
-- **Stage 1:** head only, Adam 1e-3, up to 8 epochs, batch 16.
-- **Stage 2:** unfreeze the top 30 base layers, keep BatchNorm frozen, Adam
-  1e-4, up to 6 epochs.
-- Callbacks: model checkpoint on `val_macro_f1`, early stopping (patience 3),
+- Loss: categorical cross-entropy with label smoothing 0.05 and softened class
+  weights computed from the training partition only. The weight power 0.5
+  reduces the risk of collapse onto a single rare class.
+- **Run 1 (baseline recipe):** two-stage training with balanced class weights.
+  Best validation macro-F1 0.3563; MEL recall 0.0.
+- **Run 2:** stage 1 head only (Adam 1e-3, 10 epochs), then stage 2 unfreezing
+  the top 20 base layers (13 trainable after BatchNorm exclusion, Adam 2e-5,
+  8 epochs). Best validation macro-F1 0.4241.
+- **Final warm-start:** from the run-2 model, unfreeze the top 20 base layers,
+  Adam 1e-5, standard augmentation, batch 8, up to 10 epochs. Early stopping
+  selected epoch 5 with validation macro-F1 **0.4961**.
+- Callbacks: model checkpoint on `val_macro_f1`, early stopping (patience 4),
   reduce-LR on plateau (patience 2), `TerminateOnNaN`.
 - Determinism: Python/NumPy/TF seeds fixed at 42; CPU execution. Full
   bit-for-bit reproducibility is not guaranteed by TensorFlow, so the run record

@@ -1,0 +1,63 @@
+{
+  "total_images": 10015,
+  "total_lesions": 7470,
+  "seed": 42,
+  "partitions": {
+    "train": {
+      "images": 7153,
+      "lesions": 5336,
+      "percentage_of_images": 71.42,
+      "per_class": {
+        "AKIEC": 234,
+        "BCC": 366,
+        "BKL": 785,
+        "DF": 82,
+        "MEL": 795,
+        "NV": 4789,
+        "VASC": 102
+      },
+      "classes_present": 7
+    },
+    "val": {
+      "images": 1431,
+      "lesions": 1067,
+      "percentage_of_images": 14.29,
+      "per_class": {
+        "AKIEC": 47,
+        "BCC": 74,
+        "BKL": 157,
+        "DF": 16,
+        "MEL": 159,
+        "NV": 958,
+        "VASC": 20
+      },
+      "classes_present": 7
+    },
+    "test": {
+      "images": 1431,
+      "lesions": 1067,
+      "percentage_of_images": 14.29,
+      "per_class": {
+        "AKIEC": 46,
+        "BCC": 74,
+        "BKL": 157,
+        "DF": 17,
+        "MEL": 159,
+        "NV": 958,
+        "VASC": 20
+      },
+      "classes_present": 7
+    }
+  },
+  "verification": {
+    "lesion_overlap": 0,
+    "images_assigned_once": true,
+    "lesions_by_split": {
+      "test": 1067,
+      "train": 5336,
+      "val": 1067
+    },
+    "patient_level_leakage_possible": true,
+    "patient_identifier_available": false
+  }
+}

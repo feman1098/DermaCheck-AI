@@ -1,0 +1,72 @@
+{
+  "status": "completed",
+  "smoke_test": false,
+  "model_path": "models/final/dermacheck_mobilenetv2.keras",
+  "best_checkpoint": "models/checkpoints/stage2_20261212-193723.keras",
+  "trained_at_utc": "2026-12-12T20:31:00+00:00",
+  "duration_seconds": 3220.1,
+  "split_manifest": "data/splits/split_manifest_validated.csv",
+  "train_images": 7153,
+  "val_images": 1431,
+  "test_images_not_used": 1431,
+  "limit_per_class": null,
+  "batch_size": 8,
+  "stage1_epochs_requested": 10,
+  "stage2_epochs_requested": 8,
+  "stage1_epochs_ran": 10,
+  "stage2_epochs_ran": 8,
+  "stage1_learning_rate": 0.001,
+  "stage2_learning_rate": 2e-05,
+  "dropout": 0.3,
+  "unfreeze_last_n_layers": 20,
+  "trainable_base_layers": 13,
+  "selected_stage": "stage2",
+  "stage1_best_val_macro_f1": 0.31766054034233093,
+  "stage2_best_val_macro_f1": 0.42412853240966797,
+  "class_weight_power": 0.5,
+  "label_smoothing": 0.05,
+  "class_weights": {
+    "0": 1.1088132785697211,
+    "1": 0.8865960747230066,
+    "2": 0.6053848083956145,
+    "3": 1.8730933443833837,
+    "4": 0.6015653077522719,
+    "5": 0.24510034827740954,
+    "6": 1.6794468378985916
+  },
+  "final_epoch_metrics": {
+    "accuracy": 0.8688662052154541,
+    "loss": 0.310143381357193,
+    "macro_f1": 0.7520312070846558,
+    "val_accuracy": 0.6953179836273193,
+    "val_loss": 1.1630438566207886,
+    "val_macro_f1": 0.31766054034233093,
+    "learning_rate": 6.25000029685907e-05,
+    "stage2_accuracy": 0.9057738184928894,
+    "stage2_loss": 0.2580955922603607,
+    "stage2_macro_f1": 0.8306413888931274,
+    "stage2_val_accuracy": 0.716282308101654,
+    "stage2_val_loss": 1.169159173965454,
+    "stage2_val_macro_f1": 0.42412853240966797,
+    "stage2_learning_rate": 2.499999936844688e-06
+  },
+  "history_files": [
+    "evaluation/results/history_stage1_20261212-193723.csv",
+    "evaluation/results/history_stage2_20261212-193723.csv"
+  ],
+  "random_seed": 42,
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "environment": {
+    "python": "3.13.15",
+    "tensorflow": "2.22.0",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  }
+}

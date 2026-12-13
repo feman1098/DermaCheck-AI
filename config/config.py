@@ -51,6 +51,17 @@ MODEL_PATH: Path = Path(
 if not MODEL_PATH.is_absolute():
     MODEL_PATH = PROJECT_ROOT / MODEL_PATH
 
+# Optional: download the trained model at startup (useful on Streamlit Community
+# Cloud, where large binaries are normally not committed to Git). When this is
+# empty the app only looks for a local model file and otherwise shows a clear
+# "model unavailable" message. No placeholder model is ever generated.
+MODEL_URL: str = os.environ.get("DERMACHECK_MODEL_URL", "").strip()
+MODEL_SHA256: str = os.environ.get("DERMACHECK_MODEL_SHA256", "").strip()
+MAX_MODEL_BYTES: int = int(
+    os.environ.get("DERMACHECK_MAX_MODEL_BYTES", str(600 * 1024 * 1024))
+)
+ALLOWED_MODEL_EXTENSIONS: Tuple[str, ...] = (".keras", ".h5")
+
 for _directory in (
     RAW_DIR,
     PROCESSED_DIR,

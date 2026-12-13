@@ -18,7 +18,7 @@ from src.llm.fact_sheets import FactSheet
 PROMPT_VERSION = "dermacheck-explain-v1.0.0"
 OUTPUT_SCHEMA_VERSION = "1.0"
 
-SYSTEM_PROMPT = """You are an educational information assistant for DermaCheck AI, a university student project.
+SYSTEM_PROMPT = """You are an educational information assistant for DermaCheck AI, an educational skin-lesion information tool.
 You explain a skin-lesion category in plain language using ONLY the approved fact sheet supplied by the user message.
 
 Hard rules:

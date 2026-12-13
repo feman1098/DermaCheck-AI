@@ -1,10 +1,19 @@
 # DermaCheck AI — Python dependencies
-# Python 3.10–3.13 supported. Tested with Python 3.13 and TensorFlow 2.22 (CPU).
+#
+# Deployment note: on Streamlit Community Cloud choose Python 3.12 in the app's
+# advanced settings. TensorFlow CPU wheels are available for Python 3.10-3.12.
+#
+# The web interface and image validation work even if the trained model file is
+# absent. Real inference additionally requires TensorFlow, which is installed by
+# this file, and a trained model (see README.md).
+#
 # Install with:  python -m pip install -r requirements.txt
 
-# --- Machine learning ---
+# --- Machine learning / model inference ---
+# pip's resolver selects a TensorFlow-compatible NumPy automatically.
+# Tested with TensorFlow 2.22 (CPU) on Python 3.13.
 tensorflow-cpu>=2.16,<2.24
-numpy>=1.26,<3
+numpy>=1.26,<2.3
 pandas>=2.0,<3
 scikit-learn>=1.4,<2
 joblib>=1.3,<2
@@ -17,7 +26,7 @@ Pillow>=10.0,<13
 # --- Application ---
 streamlit>=1.36,<2
 
-# --- LLM access (provider-neutral HTTP client) ---
+# --- Optional live LLM explanations + model download ---
 requests>=2.31,<3
 python-dotenv>=1.0,<2
 

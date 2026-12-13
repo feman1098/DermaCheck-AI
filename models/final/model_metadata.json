@@ -1,0 +1,109 @@
+{
+  "model_name": "dermacheck_mobilenetv2",
+  "framework": "TensorFlow/Keras",
+  "architecture": "MobileNetV2 (ImageNet weights) + GlobalAveragePooling2D + Dropout + Dense(7, softmax)",
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "preprocessing": "MobileNetV2 preprocess_input (RGB, [-1, 1])",
+  "num_classes": 7,
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "model_file": "models/final/dermacheck_mobilenetv2.keras",
+  "model_size_bytes": 9651356,
+  "model_sha256": "ea0c46ecc80b7447c7dcbc2910a5759c655a0519a6fc34906a96096de711f852",
+  "dataset": {
+    "name": "HAM10000",
+    "source": "Harvard Dataverse, doi:10.7910/DVN/DBW86T",
+    "licence": "CC BY-NC 4.0",
+    "split": "lesion-grouped two-stage StratifiedGroupKFold (7 then 6 folds)",
+    "split_manifest": "data/splits/split_manifest.csv"
+  },
+  "training": {
+    "warm_start": true,
+    "warm_start_from": "models/checkpoints/run2_final.keras",
+    "trained_at_utc": "2026-12-13T03:20:01+00:00",
+    "duration_seconds": 1855.2,
+    "train_images": 7153,
+    "val_images": 1431,
+    "test_images_not_used_during_training": 1431,
+    "batch_size": 8,
+    "epochs_requested": 10,
+    "epochs_ran": 8,
+    "best_epoch": 5,
+    "early_stopped": true,
+    "stage1_epochs_ran": null,
+    "stage2_epochs_ran": null,
+    "learning_rate": 1e-05,
+    "stage1_learning_rate": null,
+    "stage2_learning_rate": null,
+    "dropout": null,
+    "unfreeze_last_n_layers": 20,
+    "trainable_base_layers": 13,
+    "class_weight_power": 0.5,
+    "label_smoothing": 0.05,
+    "augmentation_strength": "standard",
+    "class_weights": {
+      "0": 1.1088132785697211,
+      "1": 0.8865960747230066,
+      "2": 0.6053848083956145,
+      "3": 1.8730933443833837,
+      "4": 0.6015653077522719,
+      "5": 0.24510034827740954,
+      "6": 1.6794468378985916
+    },
+    "environment": {
+      "python": "3.13.15",
+      "tensorflow": "2.22.0",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+    }
+  },
+  "uncertainty": {
+    "tau": 0.6167,
+    "selection_partition": "validation only",
+    "selection": {
+      "tau": 0.6167,
+      "coverage": 0.8504542278127184,
+      "error": 0.18241577649958918,
+      "n_covered": 1217,
+      "n_total": 1431,
+      "constraint_met": true,
+      "min_coverage_target": 0.85,
+      "max_error_target": 0.25,
+      "selection_rule": "highest threshold with coverage>=min_coverage and error<=max_error; fallback: lowest error among coverage>=min_coverage"
+    }
+  },
+  "evaluation": {
+    "validation": {
+      "accuracy": 0.753319357092942,
+      "macro_f1": 0.4960994258901846,
+      "weighted_f1": 0.6970863796939128,
+      "top3_accuracy": 0.9426974143955276,
+      "mel_recall": 0.14465408805031446,
+      "mel_precision": 0.8214285714285714,
+      "mean_top_score": 0.8370126451357189
+    },
+    "test": {
+      "accuracy": 0.7274633123689728,
+      "macro_f1": 0.426066211700459,
+      "weighted_f1": 0.6584329538035364,
+      "top3_accuracy": 0.9378057302585604,
+      "mel_recall": 0.09433962264150944,
+      "mel_precision": 0.5555555555555556,
+      "mean_top_score": 0.8400721397435723
+    },
+    "results_file": "evaluation/results/evaluation.json",
+    "confusion_matrix_val": "evaluation/plots/confusion_matrix_val.png",
+    "confusion_matrix_test": "evaluation/plots/confusion_matrix_test.png"
+  },
+  "exported_at_utc": "2026-12-13T03:22:30+00:00"
+}

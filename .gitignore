@@ -48,6 +48,7 @@ env/
 .ipynb_checkpoints/
 logs/*.log
 logs/*.jsonl
+logs/*.pid
 !logs/.gitkeep
 
 # ---- OS ----

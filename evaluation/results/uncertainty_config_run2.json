@@ -1,0 +1,11 @@
+{
+  "tau": 0.643,
+  "coverage": 0.8504542278127184,
+  "error": 0.21117502054231718,
+  "n_covered": 1217,
+  "n_total": 1431,
+  "constraint_met": true,
+  "min_coverage_target": 0.85,
+  "max_error_target": 0.25,
+  "selection_rule": "highest threshold with coverage>=min_coverage and error<=max_error; fallback: lowest error among coverage>=min_coverage"
+}

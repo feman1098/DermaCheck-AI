@@ -2,7 +2,7 @@
 
 ## 1. Purpose and scope
 
-DermaCheck AI is a course project that demonstrates a safety-first pattern for
+DermaCheck AI is an educational project that demonstrates a safety-first pattern for
 combining a CNN with an LLM. It is **not** a medical device and must not be used
 for diagnosis, triage, screening or treatment decisions. The supported input is
 a dermatoscopic skin-lesion image; ordinary phone photographs are out of scope.
@@ -77,6 +77,6 @@ concerns *user uploads*, not the training images.
 
 ## 9. Reporting a concern
 
-For a course-related issue, contact the project team or the instructor. For a
-medical concern, contact a qualified healthcare professional; do not rely on
-this application.
+For an issue with this application, contact the maintainers. For a medical
+concern, contact a qualified healthcare professional; do not rely on this
+application.

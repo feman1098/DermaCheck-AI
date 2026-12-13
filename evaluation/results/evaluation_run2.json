@@ -1,0 +1,299 @@
+{
+  "generated_at_utc": "2026-12-12T20:32:38+00:00",
+  "smoke_test": false,
+  "model_path": "models/final/dermacheck_mobilenetv2.keras",
+  "manifest": "data/splits/split_manifest_validated.csv",
+  "threshold": {
+    "tau": 0.643,
+    "coverage": 0.8504542278127184,
+    "error": 0.21117502054231718,
+    "n_covered": 1217,
+    "n_total": 1431,
+    "constraint_met": true,
+    "min_coverage_target": 0.85,
+    "max_error_target": 0.25,
+    "selection_rule": "highest threshold with coverage>=min_coverage and error<=max_error; fallback: lowest error among coverage>=min_coverage"
+  },
+  "partitions": {
+    "val": {
+      "accuracy": 0.716282320055905,
+      "macro_f1": 0.42412848452671054,
+      "weighted_f1": 0.6559483815772442,
+      "per_class": {
+        "AKIEC": {
+          "precision": 0.2119815668202765,
+          "recall": 0.9787234042553191,
+          "f1": 0.3484848484848485,
+          "support": 47
+        },
+        "BCC": {
+          "precision": 0.7272727272727273,
+          "recall": 0.10810810810810811,
+          "f1": 0.18823529411764706,
+          "support": 74
+        },
+        "BKL": {
+          "precision": 0.8571428571428571,
+          "recall": 0.03821656050955414,
+          "f1": 0.07317073170731707,
+          "support": 157
+        },
+        "DF": {
+          "precision": 0.75,
+          "recall": 0.375,
+          "f1": 0.5,
+          "support": 16
+        },
+        "MEL": {
+          "precision": 1.0,
+          "recall": 0.11320754716981132,
+          "f1": 0.2033898305084746,
+          "support": 159
+        },
+        "NV": {
+          "precision": 0.8032928942807626,
+          "recall": 0.9676409185803758,
+          "f1": 0.8778409090909091,
+          "support": 958
+        },
+        "VASC": {
+          "precision": 0.875,
+          "recall": 0.7,
+          "f1": 0.7777777777777778,
+          "support": 20
+        }
+      },
+      "confusion_matrix": [
+        [
+          46,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          44,
+          8,
+          0,
+          1,
+          0,
+          20,
+          1
+        ],
+        [
+          56,
+          1,
+          6,
+          1,
+          0,
+          93,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          6,
+          0,
+          9,
+          0
+        ],
+        [
+          41,
+          2,
+          0,
+          0,
+          18,
+          98,
+          0
+        ],
+        [
+          29,
+          0,
+          1,
+          0,
+          0,
+          927,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          14
+        ]
+      ],
+      "support": 1431,
+      "classification_report": "              precision    recall  f1-score   support\n\n       AKIEC     0.2120    0.9787    0.3485        47\n         BCC     0.7273    0.1081    0.1882        74\n         BKL     0.8571    0.0382    0.0732       157\n          DF     0.7500    0.3750    0.5000        16\n         MEL     1.0000    0.1132    0.2034       159\n          NV     0.8033    0.9676    0.8778       958\n        VASC     0.8750    0.7000    0.7778        20\n\n    accuracy                         0.7163      1431\n   macro avg     0.7464    0.4687    0.4241      1431\nweighted avg     0.8081    0.7163    0.6559      1431\n",
+      "top3_accuracy": 0.907058001397624,
+      "uncertainty": {
+        "tau": 0.643,
+        "n": 1431,
+        "uncertain_count": 214,
+        "uncertain_fraction": 0.14954577218728163,
+        "coverage": 0.8504542278127184,
+        "error_among_covered": 0.21117502054231718,
+        "accuracy_all": 0.716282320055905
+      },
+      "mean_top_score": 0.8555673100080297,
+      "baseline": {
+        "accuracy": 0.6694619147449337,
+        "macro_f1": 0.11457274412485798,
+        "weighted_f1": 0.5369146206158614,
+        "per_class": {
+          "AKIEC": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 47
+          },
+          "BCC": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 74
+          },
+          "BKL": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 157
+          },
+          "DF": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 16
+          },
+          "MEL": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 159
+          },
+          "NV": {
+            "precision": 0.6694619147449337,
+            "recall": 1.0,
+            "f1": 0.8020092088740058,
+            "support": 958
+          },
+          "VASC": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 20
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            47,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            74,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            157,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            159,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            958,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0
+          ]
+        ],
+        "support": 1431,
+        "classification_report": "              precision    recall  f1-score   support\n\n       AKIEC     0.0000    0.0000    0.0000        47\n         BCC     0.0000    0.0000    0.0000        74\n         BKL     0.0000    0.0000    0.0000       157\n          DF     0.0000    0.0000    0.0000        16\n         MEL     0.0000    0.0000    0.0000       159\n          NV     0.6695    1.0000    0.8020       958\n        VASC     0.0000    0.0000    0.0000        20\n\n    accuracy                         0.6695      1431\n   macro avg     0.0956    0.1429    0.1146      1431\nweighted avg     0.4482    0.6695    0.5369      1431\n",
+        "majority_class_index": 5,
+        "majority_class": "NV"
+      },
+      "error_analysis": {
+        "n_errors": 406,
+        "error_file": "errors_val_run2.csv",
+        "n_errors_below_tau": 149
+      }
+    }
+  },
+  "label_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "VASC"
+  ],
+  "training_history_gap": {
+    "final_train_accuracy": 0.9057738184928894,
+    "final_val_accuracy": 0.716282308101654,
+    "accuracy_gap": 0.18949151039123535,
+    "final_train_loss": 0.2580955922603607,
+    "final_val_loss": 1.169159173965454,
+    "loss_gap": 0.9110635817050934,
+    "final_train_macro_f1": 0.8306413888931274,
+    "final_val_macro_f1": 0.4241285324096679
+  },
+  "baseline_vs_model": [
+    {
+      "partition": "val",
+      "baseline_accuracy": 0.6694619147449337,
+      "baseline_macro_f1": 0.11457274412485798,
+      "model_accuracy": 0.716282320055905,
+      "model_macro_f1": 0.42412848452671054,
+      "model_mel_recall": 0.11320754716981132,
+      "macro_f1_improvement": 0.3095557404018526
+    }
+  ]
+}

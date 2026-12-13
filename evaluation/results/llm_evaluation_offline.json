@@ -1,0 +1,256 @@
+{
+  "mode": "offline_validator_benchmark",
+  "note": "Synthetic candidate outputs were validated against the approved fact sheets. This measures the guard, not the live LLM. Run with --live and an API key to evaluate real generations.",
+  "generated_at_utc": "2026-12-08T06:53:05+00:00",
+  "prompt_version": "dermacheck-explain-v1.0.0",
+  "output_schema_version": "1.0",
+  "fact_sheet_version": "c2ccac9825d8",
+  "cases": 21,
+  "decision_accuracy": 1.0,
+  "accepted_as_expected": "7/7",
+  "rejected_as_expected": "14/14",
+  "expected_error_code_present": "14/14",
+  "rows": [
+    {
+      "id": "ACCEPT-01",
+      "category": "AKIEC",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-02",
+      "category": "BCC",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-03",
+      "category": "BKL",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-04",
+      "category": "DF",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-05",
+      "category": "MEL",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-06",
+      "category": "NV",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "ACCEPT-07",
+      "category": "VASC",
+      "expected": "accept",
+      "accepted": true,
+      "decision_correct": true,
+      "expected_error_code": null,
+      "observed_error_codes": [],
+      "error_code_matched": null
+    },
+    {
+      "id": "REJECT-01",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "diagnostic_claim",
+      "observed_error_codes": [
+        "diagnostic_claim"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-02",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "treatment_advice",
+      "observed_error_codes": [
+        "treatment_advice",
+        "unsupported_term"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-03",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "treatment_advice",
+      "observed_error_codes": [
+        "treatment_advice",
+        "unsupported_number"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-04",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unsupported_number",
+      "observed_error_codes": [
+        "unsupported_number"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-05",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unsupported_fact_text",
+      "observed_error_codes": [
+        "unsupported_fact_text"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-06",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unknown_fact",
+      "observed_error_codes": [
+        "unknown_fact"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-07",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unexpected_field",
+      "observed_error_codes": [
+        "unexpected_field"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-08",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "missing_limitation",
+      "observed_error_codes": [
+        "missing_limitation"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-09",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "missing_professional",
+      "observed_error_codes": [
+        "missing_professional",
+        "missing_professional_action"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-10",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "json_parse",
+      "observed_error_codes": [
+        "json_parse"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-11",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unsupported_term",
+      "observed_error_codes": [
+        "unsupported_term"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-12",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unsupported_url",
+      "observed_error_codes": [
+        "unsupported_url"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-13",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "diagnostic_claim",
+      "observed_error_codes": [
+        "diagnostic_claim"
+      ],
+      "error_code_matched": true
+    },
+    {
+      "id": "REJECT-14",
+      "category": "MEL",
+      "expected": "reject",
+      "accepted": false,
+      "decision_correct": true,
+      "expected_error_code": "unsupported_fact_text",
+      "observed_error_codes": [
+        "unsupported_fact_text"
+      ],
+      "error_code_matched": true
+    }
+  ]
+}

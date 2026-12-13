@@ -1,0 +1,9 @@
+{
+  "evaluated_at_utc": "2026-12-13T03:22:04+00:00",
+  "model_path": "models/final/dermacheck_mobilenetv2.keras",
+  "manifest": "data/splits/split_manifest_validated.csv",
+  "tau": 0.6167,
+  "force_rerun": false,
+  "test_macro_f1": 0.426066211700459,
+  "test_mel_recall": 0.09433962264150944
+}
