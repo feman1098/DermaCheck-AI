@@ -535,9 +535,10 @@ def home_page() -> None:
         f"""
         <div class="dc-notice">
           <strong>Only dermatoscopic skin lesion images are supported.</strong>
-          Ordinary mobile phone photographs are not supported. The model was
-          trained on dermatoscopic images from two collection sites, and its
-          performance on other image types or populations is not established.
+          Ordinary mobile phone photographs, screenshots, documents and unrelated
+          objects are not supported. The app blocks images that clearly do not
+          look dermatoscopic, but this screen is not a validated out-of-domain
+          detector and may still miss some unsuitable images.
         </div>
         """,
         unsafe_allow_html=True,
@@ -567,7 +568,7 @@ def analyse_page(service: Optional[InferenceService], service_error: Optional[st
         "Image analysis",
         "Analyse a dermatoscopic image",
         "Upload one dermatoscopic skin lesion image. The result is an educational "
-        "model output, not a diagnosis.",
+        "model output, not a diagnosis. Non-dermoscopic photos are blocked.",
     )
     _upload_requirements()
 
@@ -629,6 +630,8 @@ def analyse_page(service: Optional[InferenceService], service_error: Optional[st
             st.info("The file may be truncated or not a real image. Try re-exporting it.")
         elif validation.code == "blank_image":
             st.info("Upload an image that actually shows a skin lesion.")
+        elif validation.code == "not_dermoscopic":
+            st.info("DermaCheck only supports dermatoscopic lesion close-ups from datasets/clinics. Normal camera photos, screenshots, documents and unrelated objects are not supported.")
         render_disclaimer()
         return
 
@@ -645,21 +648,11 @@ def analyse_page(service: Optional[InferenceService], service_error: Optional[st
             st.warning(warning)
 
     proceed = True
-    if validation.plausibility == "uncertain":
-        st.markdown(
-            """
-            <div class="dc-warning">
-              <strong>This does not look like a typical dermatoscopic image.</strong>
-              The heuristic cannot reliably detect out-of-domain images, and a
-              seven-class CNN plus a softmax threshold is not a validated
-              out-of-domain detector. Continuing may produce a meaningless result.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        proceed = st.checkbox(
-            "I understand this may not be a dermatoscopic image and want to continue anyway."
-        )
+    # Rejected/uncertain non-dermoscopic images are blocked by the validator.
+    # This branch is kept only for defensive UI compatibility.
+    if validation.plausibility in {"uncertain", "reject"}:
+        st.error(validation.message)
+        proceed = False
 
     if st.button("Analyse image", type="primary", disabled=not proceed):
         with st.spinner("Validating, running the CNN and preparing the explanation…"):

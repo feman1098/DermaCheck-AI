@@ -56,11 +56,17 @@ def _has_valid_signature(data: bytes) -> Optional[str]:
 
 
 def _plausibility_assessment(image: Image.Image) -> tuple[str, List[str]]:
-    """Heuristic screen for obviously unsuitable images (not OOD detection)."""
+    """Heuristic screen for obviously unsuitable images (not OOD detection).
+
+    Dermatoscopic images are close-up, centred lesion photographs with
+    skin/lesion colours and limited natural-scene content. This screen rejects
+    clearly unsuitable inputs (blank, screenshot/document, landscape/outdoor,
+    very low-detail or extreme-aspect images). It is still not a validated OOD
+    detector: some non-dermoscopic images may pass, and rare valid images may
+    be rejected.
+    """
 
     working = image.convert("RGB").copy()
-    # Keep detail: a hard downscale would average away texture and make noisy
-    # non-lesion images look uniform. 512 px is enough for these statistics.
     working.thumbnail((512, 512), Image.Resampling.BILINEAR)
     array = np.asarray(working, dtype=np.float32)
     gray = array.mean(axis=2)
@@ -88,21 +94,61 @@ def _plausibility_assessment(image: Image.Image) -> tuple[str, List[str]]:
         (array[:, :, 1] > array[:, :, 0] + 12)
         & (array[:, :, 1] > array[:, :, 2] + 12)
     )
-    if float(green.mean()) > 0.35:
+    green_ratio = float(green.mean())
+    if green_ratio > 0.20:
         warnings.append(
             "Large green areas suggest a landscape or outdoor photograph rather "
             "than a dermatoscopic image."
         )
 
-    saturation = float(
-        (array.max(axis=2) - array.min(axis=2)).mean()
+    blue = (
+        (array[:, :, 2] > array[:, :, 0] + 18)
+        & (array[:, :, 2] > array[:, :, 1] + 8)
     )
+    blue_ratio = float(blue.mean())
+    if blue_ratio > 0.30:
+        warnings.append(
+            "Large blue areas suggest sky/water or a non-dermoscopic photograph."
+        )
+
+    saturation = float((array.max(axis=2) - array.min(axis=2)).mean())
     if saturation < 6.0 and near_white < 0.2:
         warnings.append(
             "The image has very little colour variation, which is unusual for a "
             "skin lesion image."
         )
 
+    # Dermatoscopic images are usually centred on a lesion. A completely flat
+    # centre-vs-border luminance profile is common in random objects/screenshots.
+    h, w = gray.shape
+    y0, y1, x0, x1 = h // 4, 3 * h // 4, w // 4, 3 * w // 4
+    center = float(gray[y0:y1, x0:x1].mean())
+    border = float(np.concatenate([
+        gray[: max(1, h // 8), :].ravel(),
+        gray[-max(1, h // 8):, :].ravel(),
+        gray[:, : max(1, w // 8)].ravel(),
+        gray[:, -max(1, w // 8):].ravel(),
+    ]).mean())
+    center_border = abs(center - border) / 255.0
+    if center_border < 0.01 and float(gray.std()) < 20.0:
+        warnings.append(
+            "The image lacks a centred lesion-like structure and looks unlike a "
+            "dermatoscopic close-up."
+        )
+
+    natural_scene = (green_ratio + blue_ratio) > 0.35
+    strong_reject = (
+        near_white > 0.45
+        or near_black > 0.45
+        or aspect > 2.2
+        or green_ratio > 0.20
+        or blue_ratio > 0.30
+        or saturation < 6.0
+        or natural_scene
+        or len(warnings) >= 2
+    )
+    if strong_reject and warnings:
+        return "reject", warnings
     return ("uncertain" if warnings else "plausible"), warnings
 
 
@@ -245,18 +291,27 @@ def validate_upload(
             warnings=warnings_list,
         )
 
-    message = "Image validated successfully."
-    if plausibility == "uncertain":
-        message = (
-            "The image decoded successfully, but it does not look like a typical "
-            "dermatoscopic image. You may continue, but the result may not be "
-            "meaningful."
+    if plausibility in {"reject", "uncertain"}:
+        return ImageValidationResult(
+            ok=False,
+            code="not_dermoscopic",
+            message=(
+                "This image does not look like a supported dermatoscopic skin lesion "
+                "close-up, so DermaCheck cannot analyse it safely. Please upload a "
+                "dermatoscopic image (not a normal photo, screenshot, document, or "
+                "unrelated object). " + " ".join(warnings_list)
+            ).strip(),
+            width=width,
+            height=height,
+            declared_type=declared_type,
+            plausibility=plausibility,
+            warnings=warnings_list,
         )
 
     return ImageValidationResult(
         ok=True,
         code="ok",
-        message=message,
+        message="Image validated successfully.",
         image=image,
         width=width,
         height=height,
